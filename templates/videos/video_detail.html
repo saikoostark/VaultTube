@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ video.title }} - VaultTube{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+<style>
+    :root {
+        --plyr-color-main: #ff0000;
+    }
+    .plyr--video {
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
+{% block main_class %}md:pl-0{% endblock %}
+
+{% block content %}
+<div class="max-w-[1700px] mx-auto px-4 lg:px-24 py-4 lg:flex gap-6">
+    <div class="lg:flex-1">
+        <div class="shadow-lg">
+            {% if video.video_file %}
+                <video id="player" playsinline controls {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}>
+                    <source src="{{ video.video_file.url }}" type="video/mp4" />
+                </video>
+            {% else %}
+                <div class="aspect-video bg-black rounded-xl flex items-center justify-center text-[#aaaaaa]">No Video File</div>
+            {% endif %}
+        </div>
+        
+        <div class="mt-4">
+            <h1 class="text-xl font-bold leading-tight">{{ video.title }}</h1>
+            
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#303030] pb-4">
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'videos:channel_detail' video.channel.id %}" class="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center font-medium overflow-hidden">
+                        {% if video.channel.thumbnail %}
+                            <img src="{{ video.channel.thumbnail.url }}" alt="{{ video.channel.title }}" class="w-full h-full object-cover">
+                        {% else %}
+                            {{ video.channel.title|first|upper }}
+                        {% endif %}
+                    </a>
+                    <div>
+                        <a href="{% url 'videos:channel_detail' video.channel.id %}" class="font-bold hover:text-blue-400">{{ video.channel.title }}</a>
+                        <div class="text-xs text-[#aaaaaa]">0 subscribers</div>
+                    </div>
+                    <button class="ml-4 bg-white text-black px-4 py-2 rounded-full font-medium hover:bg-[#d9d9d9] transition-colors text-sm">
+                        Subscribe
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <div class="flex bg-[#272727] rounded-full overflow-hidden">
+                        <button class="px-4 py-2 hover:bg-[#3f3f3f] flex items-center gap-2 border-r border-[#3f3f3f] text-sm">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+                            Like
+                        </button>
+                        <button class="px-4 py-2 hover:bg-[#3f3f3f]">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.37-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+                        </button>
+                    </div>
+                    <button class="bg-[#272727] px-4 py-2 rounded-full hover:bg-[#3f3f3f] flex items-center gap-2 text-sm">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.733 8.267L11.733 0L24 11.467L11.733 22.933L11.733 14.667C3.12 14.667 0 24 0 24C0 12 5.067 8.267 11.733 8.267Z"/></svg>
+                        Share
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-4 bg-[#272727] rounded-xl p-3 text-sm hover:bg-[#3f3f3f] cursor-pointer transition-colors" x-data="{ expanded: false }">
+                <div class="font-bold mb-1">{{ video.views }} views • {{ video.published_at|date:"M d, Y" }}</div>
+                <div :class="expanded ? '' : 'line-clamp-2'" class="whitespace-pre-line">{{ video.description }}</div>
+                <button @click.stop="expanded = !expanded" class="font-bold mt-2" x-text="expanded ? 'Show less' : '...more'"></button>
+            </div>
+
+            {% if video.chapters %}
+            <div class="mt-6">
+                <h2 class="font-bold mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+                    Chapters
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {% for chapter in video.chapters %}
+                    <button 
+                        onclick="seekTo({{ chapter.start_time }})"
+                        class="flex items-center gap-3 p-2 rounded-lg bg-[#272727] hover:bg-[#3f3f3f] text-left transition-colors group">
+                        <span class="text-xs font-mono text-blue-400 group-hover:text-blue-300">
+                            {{ chapter.start_time|floatformat:0 }}s
+                        </span>
+                        <span class="text-sm font-medium truncate">{{ chapter.title }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="lg:w-[400px] mt-6 lg:mt-0">
+        <h2 class="font-bold mb-4">Related Videos</h2>
+        <div class="flex flex-col gap-3">
+            <div class="text-[#aaaaaa] text-sm">No related videos available yet.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+<script>
+    const player = new Plyr('#player', {
+        settings: ['quality', 'speed'],
+        invertTime: false,
+        toggleInvert: false,
+    });
+
+    window.seekTo = function(seconds) {
+        player.currentTime = seconds;
+        player.play();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+{% endblock %}

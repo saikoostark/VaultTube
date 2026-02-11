@@ -1,0 +1,16 @@
+from django.urls import path
+from . import views
+
+app_name = 'videos'
+
+urlpatterns = [
+    path('', views.VideoListView.as_view(), name='video_list'),
+    path('v/<str:video_id>/', views.VideoDetailView.as_view(), name='video_detail'),
+    path('c/<str:channel_id>/', views.ChannelDetailView.as_view(), name='channel_detail'),
+    path('channels/', views.ChannelListView.as_view(), name='channel_list'),
+    path('playlists/', views.PlaylistListView.as_view(), name='playlist_list'),
+    path('p/<str:playlist_id>/', views.PlaylistDetailView.as_view(), name='playlist_detail'),
+    path('history/', views.WatchHistoryListView.as_view(), name='history'),
+    path('history/clear/', views.ClearHistoryView.as_view(), name='history_clear'),
+    path('history/<int:history_id>/delete/', views.DeleteHistoryItemView.as_view(), name='history_delete'),
+]

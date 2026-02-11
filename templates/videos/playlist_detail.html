@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ playlist.title }} - VaultTube{% endblock %}
+
+{% block content %}
+<div class="max-w-[1700px] mx-auto px-4 py-6 lg:flex gap-8">
+    <div class="lg:w-[350px] mb-8 lg:mb-0">
+        <div class="bg-gradient-to-b from-[#272727] to-[#121212] rounded-3xl p-6 shadow-2xl">
+            <div class="aspect-video bg-black rounded-xl mb-6 flex items-center justify-center">
+                <svg class="w-16 h-16 text-[#aaaaaa]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 9H2V11H19V9ZM19 5H2V7H19V5ZM2 15H15V13H2V15ZM17 13V19L22 16L17 13Z"/></svg>
+            </div>
+            <h1 class="text-2xl font-bold mb-2">{{ playlist.title }}</h1>
+            <div class="text-sm font-medium mb-4">{{ playlist.videos.count }} videos • Updated {{ playlist.updated_at|date:"M d, Y" }}</div>
+            <div class="flex gap-2">
+                {% with first_video=playlist.videos.first %}
+                    {% if first_video %}
+                        <a href="{% url 'videos:video_detail' first_video.id %}" class="flex-1 bg-white text-black py-2 rounded-full font-bold text-center hover:bg-[#d9d9d9]">Play all</a>
+                    {% endif %}
+                {% endwith %}
+                <button class="bg-[#ffffff1a] p-2 rounded-full hover:bg-[#ffffff33]">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex-1 flex flex-col gap-4">
+        {% for video in playlist.videos.all %}
+            <div class="flex gap-3 group">
+                <div class="w-8 text-[#aaaaaa] flex items-center justify-center text-sm font-medium">{{ forloop.counter }}</div>
+                <a href="{% url 'videos:video_detail' video.id %}" class="relative w-40 aspect-video rounded-lg overflow-hidden flex-shrink-0 bg-[#272727]">
+                    {% if video.thumbnail %}
+                        <img src="{{ video.thumbnail.url }}" class="w-full h-full object-cover">
+                    {% endif %}
+                </a>
+                <div class="flex flex-col gap-1 py-1">
+                    <h3 class="font-bold line-clamp-2 text-sm leading-tight group-hover:text-blue-400">
+                        <a href="{% url 'videos:video_detail' video.id %}">{{ video.title }}</a>
+                    </h3>
+                    <div class="text-xs text-[#aaaaaa]">
+                        <a href="{% url 'videos:channel_detail' video.channel.id %}" class="hover:text-white">{{ video.channel.title }}</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Channels - VaultTube{% endblock %}
+
+{% block content %}
+<div class="max-w-[1700px] mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-8">Channels</h1>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+        {% for channel in channel_list %}
+            <div class="flex flex-col items-center gap-4 group">
+                <a href="{% url 'videos:channel_detail' channel.id %}" class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden bg-[#272727] shadow-lg">
+                    {% if channel.thumbnail %}
+                        <img src="{{ channel.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-4xl font-bold">{{ channel.title|first|upper }}</div>
+                    {% endif %}
+                </a>
+                <div class="text-center">
+                    <h3 class="font-bold text-base md:text-lg">
+                        <a href="{% url 'videos:channel_detail' channel.id %}" class="hover:text-blue-400">
+                            {{ channel.title }}
+                        </a>
+                    </h3>
+                    <div class="text-xs text-[#aaaaaa] mt-1">@{{ channel.id|slice:":10" }}</div>
+                    <div class="text-xs text-[#aaaaaa] mt-1">{{ channel.videos.count }} videos</div>
+                    <button class="mt-4 bg-white text-black text-xs font-bold px-4 py-2 rounded-full hover:bg-[#d9d9d9] transition-colors">
+                        Subscribe
+                    </button>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-full text-center py-20 text-[#aaaaaa]">
+                No channels found.
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
