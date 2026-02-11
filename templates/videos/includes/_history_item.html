@@ -32,8 +32,8 @@
             <span class="text-blue-400">Watched {{ history.watched_at|timesince }} ago</span>
         </div>
 
-        <p class="text-sm text-[#aaaaaa] line-clamp-2 mt-2 hidden sm:block">
-            {{ history.video.description|truncatechars:150 }}
+        <p class="text-sm text-[#aaaaaa] line-clamp-2 mt-2 hidden sm:block max-h-[3rem] overflow-hidden">
+            {{ history.video.description|truncatewords:20 }}
         </p>
     </div>
 </div>

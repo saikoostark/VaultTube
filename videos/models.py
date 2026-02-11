@@ -39,7 +39,8 @@ class Video(models.Model):
             models.Index(fields=['title']),
             models.Index(fields=['created_at']),
         ]
-        ordering = ['-created_at']
+        # We specify ordering in selectors to avoid confusion with M2M through models
+
 
 class Playlist(models.Model):
     id = models.CharField(primary_key=True, max_length=34, help_text=_("YouTube-like Playlist ID"))

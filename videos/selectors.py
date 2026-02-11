@@ -33,11 +33,11 @@ def channel_list() -> QuerySet[Channel]:
 def playlist_list() -> QuerySet[Playlist]:
     # Order videos by position in the through model for the thumbnail preview
     return Playlist.objects.prefetch_related(
-        Prefetch('videos', queryset=Video.objects.order_by('playlistvideo__position'))
-    ).all()
+        Prefetch('videos', queryset=Video.objects.order_by('playlistvideo__position').distinct())
+    ).order_by('-updated_at')
 
 def playlist_detail(*, playlist_id: str) -> Playlist:
     # Order videos by position to match YouTube playlist order
     return Playlist.objects.prefetch_related(
-        Prefetch('videos', queryset=Video.objects.select_related('channel').order_by('playlistvideo__position'))
+        Prefetch('videos', queryset=Video.objects.select_related('channel').order_by('playlistvideo__position').distinct())
     ).get(id=playlist_id)

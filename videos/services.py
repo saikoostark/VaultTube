@@ -36,15 +36,15 @@ def get_or_create_channel(*, channel_id: str, yt_author: str = None, thumbnail_u
     return channel
 
 def sync_video_from_url(*, url: str, resolution: str = '720p', progress_callback: callable = None) -> Video:
-    yt = YouTube(url, use_oauth=False, allow_oauth_cache=True)
-    if progress_callback:
-        yt.register_on_progress_callback(progress_callback)
+    yt = YouTube(url, use_oauth=False, allow_oauth_cache=True, on_progress_callback=progress_callback)
     
     video_id = yt.video_id
     
     # Check if exists
     if Video.objects.filter(id=video_id).exists():
-        return Video.objects.get(id=video_id)
+        video = Video.objects.get(id=video_id)
+        print(f"ℹ️  \"{video.title}\" is already synced.")
+        return video
     
     # Ensure channel exists
     channel = get_or_create_channel(
@@ -106,6 +106,7 @@ def sync_video_from_url(*, url: str, resolution: str = '720p', progress_callback
         final_path = os.path.join(tmp_dir, f"{video_id}.mp4")
 
         # Merge using the actual paths returned by pytubefix
+        print(f"🎬 Merging audio and video for \"{video.title}\"...")
         ffmpeg_cmd = [
             'ffmpeg', '-y',
             '-i', actual_audio_path,
@@ -118,6 +119,7 @@ def sync_video_from_url(*, url: str, resolution: str = '720p', progress_callback
             # We use subprocess.run without capture_output to show ffmpeg progress if it's run in interactive shell
             # but since we are in a script we might want to just know when it's done.
             subprocess.run(ffmpeg_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            print(f"✨ Done merging \"{video.title}\".")
         except subprocess.CalledProcessError as e:
             print(f"FFMPEG Error: {e.stderr}")
             raise e
