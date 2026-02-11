@@ -47,7 +47,7 @@ def main():
         inquirer.Text('url', message="Enter the YouTube URL"),
         inquirer.List('resolution',
                       message="Choose the video resolution",
-                      choices=['1080p', '720p', '480p', '360p'],
+                      choices=['1080p', '720p', '480p', '360p', '240p', '144p'],
                       default='720p'
                       ),
     ]
