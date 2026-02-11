@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="max-w-[2200px] mx-auto px-4 py-6">
-    <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-y-10 gap-x-4">
+<div class="max-w-full mx-auto px-4 py-6">
+    <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-10 gap-x-4">
         {% for video in video_list %}
             {% include 'videos/includes/_video_card.html' %}
         {% empty %}

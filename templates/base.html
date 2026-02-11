@@ -13,13 +13,14 @@
     </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-[#0f0f0f] text-white">
+<body class="bg-[#0f0f0f] text-white" x-data="{ sidebarOpen: false, drawerOpen: false }">
     {% include 'includes/_navbar.html' %}
+    {% include 'includes/_drawer_sidebar.html' %}
     {% block sidebar %}
         {% include 'includes/_sidebar.html' %}
     {% endblock %}
     
-    <main class="pt-14 {% block main_class %}md:pl-64{% endblock %}">
+    <main class="pt-14 transition-all duration-200 {% block main_class %}md:pl-20{% endblock %}">
         {% block content %}{% endblock %}
     </main>
 

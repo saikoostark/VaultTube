@@ -23,7 +23,7 @@ def channel_list() -> QuerySet[Channel]:
     return Channel.objects.all()
 
 def playlist_list() -> QuerySet[Playlist]:
-    return Playlist.objects.all()
+    return Playlist.objects.prefetch_related('videos').all()
 
 def playlist_detail(*, playlist_id: str) -> Playlist:
     return Playlist.objects.prefetch_related('videos__channel').get(id=playlist_id)

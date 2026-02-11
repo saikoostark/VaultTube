@@ -12,9 +12,9 @@
     
     <div class="flex gap-3">
         <div class="flex-shrink-0 mt-1">
-            <div class="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center font-medium overflow-hidden">
+            <div class="w-9 h-9 rounded-full bg-[#272727] flex items-center justify-center font-medium overflow-hidden border border-[#303030]">
                 {% if video.channel.thumbnail %}
-                    <img src="{{ video.channel.thumbnail.url }}" alt="{{ video.channel.title }}" class="w-full h-full object-cover">
+                    <img src="{{ video.channel.thumbnail.url }}" alt="{{ video.channel.title }}" class="w-full h-full object-cover rounded-full">
                 {% else %}
                     {{ video.channel.title|first|upper }}
                 {% endif %}

@@ -115,7 +115,9 @@ def sync_video_from_url(*, url: str, resolution: str = '720p', progress_callback
         ]
         
         try:
-            subprocess.run(ffmpeg_cmd, check=True, capture_output=True, text=True)
+            # We use subprocess.run without capture_output to show ffmpeg progress if it's run in interactive shell
+            # but since we are in a script we might want to just know when it's done.
+            subprocess.run(ffmpeg_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except subprocess.CalledProcessError as e:
             print(f"FFMPEG Error: {e.stderr}")
             raise e

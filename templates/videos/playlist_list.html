@@ -3,32 +3,39 @@
 {% block title %}Playlists - VaultTube{% endblock %}
 
 {% block content %}
-<div class="max-w-[2200px] mx-auto px-4 py-6">
+<div class="max-w-full mx-auto px-4 py-6">
     <h1 class="text-2xl font-bold mb-6">Playlists</h1>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-y-10 gap-x-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-10 gap-x-4">
         {% for playlist in playlist_list %}
-            <div class="flex flex-col gap-3 group">
-                <a href="{% url 'videos:playlist_detail' playlist.id %}" class="relative aspect-video rounded-xl overflow-hidden bg-[#272727]">
-                    <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition-colors">
-                        <div class="flex flex-col items-center">
-                            <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24"><path d="M19 9H2V11H19V9ZM19 5H2V7H19V5ZM2 15H15V13H2V15ZM17 13V19L22 16L17 13Z"/></svg>
-                            <span class="text-sm font-bold mt-2">{{ playlist.videos.count }} videos</span>
-                        </div>
+        <div class="flex flex-col gap-3 group">
+            <a href="{% url 'videos:playlist_detail' playlist.id %}" class="relative aspect-video rounded-xl overflow-hidden bg-[#272727]">
+                {% with first_video=playlist.videos.first %}
+                {% if first_video and first_video.thumbnail %}
+                <img src="{{ first_video.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                {% endif %}
+                {% endwith %}
+                <div class="absolute inset-0 flex items-end justify-end bg-black/20 group-hover:bg-black/10 transition-colors p-3">
+                    <div class="bg-black/80 backdrop-blur-sm rounded px-2 py-1 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 9H2V11H19V9ZM19 5H2V7H19V5ZM2 15H15V13H2V15ZM17 13V19L22 16L17 13Z" />
+                        </svg>
+                        <span class="text-xs font-bold">{{ playlist.videos.count }} videos</span>
                     </div>
-                </a>
-                <div class="flex flex-col gap-1">
-                    <h3 class="font-bold text-sm md:text-base">
-                        <a href="{% url 'videos:playlist_detail' playlist.id %}" class="hover:text-blue-400">
-                            {{ playlist.title }}
-                        </a>
-                    </h3>
-                    <div class="text-sm text-[#aaaaaa]">View full playlist</div>
                 </div>
+            </a>
+            <div class="flex flex-col gap-1">
+                <h3 class="font-bold text-sm md:text-base">
+                    <a href="{% url 'videos:playlist_detail' playlist.id %}" class="hover:text-blue-400">
+                        {{ playlist.title }}
+                    </a>
+                </h3>
+                <div class="text-sm text-[#aaaaaa]">View full playlist</div>
             </div>
+        </div>
         {% empty %}
-            <div class="col-span-full text-center py-20 text-[#aaaaaa]">
-                No playlists found.
-            </div>
+        <div class="col-span-full text-center py-20 text-[#aaaaaa]">
+            No playlists found.
+        </div>
         {% endfor %}
     </div>
 </div>

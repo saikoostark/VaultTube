@@ -1,0 +1,64 @@
+<!-- Drawer Sidebar (Full overlay) -->
+<div x-show="drawerOpen" x-cloak class="fixed inset-0 z-50 flex">
+    <!-- Backdrop -->
+    <div @click="drawerOpen = false" x-show="drawerOpen" x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-linear duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 bg-black/50"></div>
+
+    <!-- Sidebar Content -->
+    <aside x-show="drawerOpen" x-transition:enter="transition ease-in-out duration-300 transform" x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in-out duration-300 transform" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full" class="relative w-60 max-w-xs bg-[#0f0f0f] flex-col overflow-y-auto px-3 py-2 h-full shadow-xl">
+        <!-- Top Section (Burger and Logo) -->
+        <div class="flex items-center gap-4 mb-4 -ml-1">
+            <button @click="drawerOpen = false" class="p-2 hover:bg-[#272727] rounded-full">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+            </button>
+            <a href="/" class="flex items-center gap-1 font-bold text-xl tracking-tighter">
+                <span class="text-red-600">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 4-8 4z"/></svg>
+                </span>
+                VaultTube
+            </a>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <a href="{% url 'videos:video_list' %}" class="flex items-center gap-5 p-3 hover:bg-[#272727] rounded-xl {% if request.resolver_match.url_name == 'video_list' %}bg-[#272727]{% endif %}">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5z"/></svg>
+                <span class="text-sm">Home</span>
+            </a>
+            <a href="{% url 'videos:playlist_list' %}" class="flex items-center gap-5 p-3 hover:bg-[#272727] rounded-xl {% if request.resolver_match.url_name == 'playlist_list' %}bg-[#272727]{% endif %}">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M18.7 12.4L12 8l-6.7 4.4L4 11l8-5.3 8 5.3-1.3 1.4zm-1.4 1.4L12 10.5l-5.3 3.3L8 15.3l4-2.5 4 2.5-1.3-1.5zM4 16v2h16v-2H4z"/></svg>
+                <span class="text-sm">Playlists</span>
+            </a>
+            <a href="{% url 'videos:channel_list' %}" class="flex items-center gap-5 p-3 hover:bg-[#272727] rounded-xl {% if request.resolver_match.url_name == 'channel_list' %}bg-[#272727]{% endif %}">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+                <span class="text-sm">Channels</span>
+            </a>
+        </div>
+
+        <hr class="my-3 border-[#303030]">
+
+        <div class="flex flex-col gap-1">
+            <div class="px-3 py-2 font-bold text-base flex items-center gap-2">You</div>
+            <a href="{% url 'videos:history' %}" class="flex items-center gap-5 p-3 hover:bg-[#272727] rounded-xl {% if request.resolver_match.url_name == 'history' %}bg-[#272727]{% endif %}">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                <span class="text-sm">History</span>
+            </a>
+        </div>
+
+        <hr class="my-3 border-[#303030]">
+
+        <div class="flex flex-col gap-1">
+            <div class="px-3 py-2 font-bold text-base">Subscriptions</div>
+            {% for channel in sidebar_channels %}
+            <a href="{% url 'videos:channel_detail' channel.id %}" class="flex items-center gap-5 p-3 hover:bg-[#272727] rounded-xl">
+                <div class="w-6 h-6 rounded-full bg-[#272727] flex-shrink-0 overflow-hidden aspect-square border border-[#303030]">
+                    {% if channel.thumbnail %}
+                        <img src="{{ channel.thumbnail.url }}" class="w-full h-full object-cover rounded-full">
+                    {% else %}
+                        <div class="w-full h-full bg-blue-600"></div>
+                    {% endif %}
+                </div>
+                <span class="text-sm truncate">{{ channel.title }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </aside>
+</div>
