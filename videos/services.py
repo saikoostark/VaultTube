@@ -6,7 +6,7 @@ from datetime import timedelta
 from django.core.files.base import ContentFile
 from django.utils import timezone
 from pytubefix import YouTube, Playlist, Channel as YTChannel
-from .models import Video, Channel, Playlist as VideoPlaylist, WatchHistory
+from .models import Video, Channel, Playlist as VideoPlaylist, WatchHistory, PlaylistVideo
 
 def video_increment_views(*, video: Video) -> Video:
     video.views += 1
@@ -137,11 +137,16 @@ def sync_playlist_from_url(*, url: str, resolution: str = '720p', progress_callb
         video_playlist.title = pl.title
         video_playlist.save()
 
-    for video_url in pl.video_urls:
+    for index, video_url in enumerate(pl.video_urls):
         try:
             video = sync_video_from_url(url=video_url, resolution=resolution, progress_callback=progress_callback)
             print(f"✅ Synced: {video.title}")
-            video_playlist.videos.add(video)
+            
+            PlaylistVideo.objects.update_or_create(
+                playlist=video_playlist,
+                video=video,
+                defaults={'position': index}
+            )
         except Exception as e:
             print(f"❌ Failed to sync video {video_url}: {e}")
             

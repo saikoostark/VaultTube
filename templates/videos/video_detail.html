@@ -18,7 +18,7 @@
 {% block main_class %}md:pl-0{% endblock %}
 
 {% block content %}
-<div class="max-w-[1700px] mx-auto px-4 lg:px-24 py-4 lg:flex gap-6">
+<div class="max-w-full mx-auto px-4 lg:px-20 py-4 lg:flex gap-6">
     <div class="lg:flex-1">
         <div class="shadow-lg">
             {% if video.video_file %}
@@ -84,7 +84,8 @@
                     {% for chapter in video.chapters %}
                     <button 
                         onclick="seekTo({{ chapter.start_time }})"
-                        class="flex items-center gap-3 p-2 rounded-lg bg-[#272727] hover:bg-[#3f3f3f] text-left transition-colors group">
+                        data-chapter-start="{{ chapter.start_time }}"
+                        class="flex items-center gap-3 p-2 rounded-lg bg-[#272727] hover:bg-[#3f3f3f] text-left transition-colors group border border-transparent">
                         <span class="text-xs font-mono text-blue-400 group-hover:text-blue-300">
                             {{ chapter.start_time|floatformat:0 }}s
                         </span>
@@ -110,9 +111,15 @@
 <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
 <script>
     const player = new Plyr('#player', {
-        settings: ['quality', 'speed'],
+        controls: [
+            'play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 
+            'captions', 'settings', 'pip', 'airplay', 'fullscreen'
+        ],
+        settings: ['quality', 'speed', 'loop'],
         invertTime: false,
         toggleInvert: false,
+        keyboard: { focused: true, global: true },
+        tooltips: { controls: true, seek: true },
     });
 
     window.seekTo = function(seconds) {
@@ -120,5 +127,23 @@
         player.play();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    // Highlighting current chapter
+    player.on('timeupdate', () => {
+        const currentTime = player.currentTime;
+        document.querySelectorAll('[data-chapter-start]').forEach(btn => {
+            const start = parseFloat(btn.dataset.chapterStart);
+            const nextBtn = btn.nextElementSibling;
+            const end = nextBtn ? parseFloat(nextBtn.dataset.chapterStart) : Infinity;
+            
+            if (currentTime >= start && currentTime < end) {
+                btn.classList.add('bg-blue-600/20', 'border-blue-500/50');
+                btn.classList.remove('bg-[#272727]');
+            } else {
+                btn.classList.remove('bg-blue-600/20', 'border-blue-500/50');
+                btn.classList.add('bg-[#272727]');
+            }
+        });
+    });
 </script>
 {% endblock %}

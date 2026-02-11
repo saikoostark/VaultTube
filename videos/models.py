@@ -45,7 +45,7 @@ class Playlist(models.Model):
     id = models.CharField(primary_key=True, max_length=34, help_text=_("YouTube-like Playlist ID"))
     title = models.CharField(max_length=255, db_index=True)
     description = models.TextField(blank=True)
-    videos = models.ManyToManyField(Video, related_name='playlists')
+    videos = models.ManyToManyField(Video, related_name='playlists', through='PlaylistVideo')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -56,6 +56,15 @@ class Playlist(models.Model):
         indexes = [
             models.Index(fields=['title']),
         ]
+
+class PlaylistVideo(models.Model):
+    playlist = models.ForeignKey(Playlist, on_delete=models.CASCADE)
+    video = models.ForeignKey(Video, on_delete=models.CASCADE)
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ['position']
+        unique_together = ('playlist', 'video')
 
 class WatchHistory(models.Model):
     video = models.ForeignKey(Video, on_delete=models.CASCADE, related_name='watch_history')

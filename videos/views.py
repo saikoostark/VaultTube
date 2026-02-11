@@ -78,7 +78,7 @@ class ClearHistoryView(View):
     def post(self, request):
         clear_watch_history()
         if request.htmx:
-            return HttpResponse("")
+            return render(request, 'videos/includes/_history_empty.html')
         return redirect('videos:history')
 
 class DeleteHistoryItemView(View):

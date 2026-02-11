@@ -1,8 +1,10 @@
-from django.db.models import QuerySet, Q
+from django.db.models import QuerySet, Q, Prefetch
 from .models import Video, Channel, Playlist
 
 def video_list(*, search: str = None) -> QuerySet[Video]:
-    qs = Video.objects.select_related('channel').all()
+    # We explicitly order by -created_at here so we can potentially change 
+    # the model's default ordering without breaking the home page.
+    qs = Video.objects.select_related('channel').order_by('-created_at')
     
     if search:
         qs = qs.filter(
@@ -23,7 +25,13 @@ def channel_list() -> QuerySet[Channel]:
     return Channel.objects.all()
 
 def playlist_list() -> QuerySet[Playlist]:
-    return Playlist.objects.prefetch_related('videos').all()
+    # Order videos by position in the through model for the thumbnail preview
+    return Playlist.objects.prefetch_related(
+        Prefetch('videos', queryset=Video.objects.order_by('playlistvideo__position'))
+    ).all()
 
 def playlist_detail(*, playlist_id: str) -> Playlist:
-    return Playlist.objects.prefetch_related('videos__channel').get(id=playlist_id)
+    # Order videos by position to match YouTube playlist order
+    return Playlist.objects.prefetch_related(
+        Prefetch('videos', queryset=Video.objects.select_related('channel').order_by('playlistvideo__position'))
+    ).get(id=playlist_id)
