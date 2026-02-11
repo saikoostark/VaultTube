@@ -11,6 +11,49 @@
     .plyr--video {
         border-radius: 12px;
     }
+    
+    /* Cinema Mode Styles */
+    .cinema-mode .player-wrapper {
+        background: #000;
+        width: 100%;
+        margin-bottom: 24px;
+    }
+    .cinema-mode .player-container {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+    
+    /* Layout alignment */
+    .content-container {
+        max-width: 1700px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+    @media (min-width: 1024px) {
+        .content-container {
+            padding: 0 80px;
+        }
+    }
+
+    /* Chapter markers on Plyr progress bar */
+    .plyr__progress {
+        position: relative;
+    }
+    .chapter-dot {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: rgba(255, 255, 255, 0.4);
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    /* Custom Cinema Button Styling */
+    .plyr__control--cinema svg {
+        width: 20px;
+        height: 20px;
+    }
 </style>
 {% endblock %}
 
@@ -18,86 +61,48 @@
 {% block main_class %}md:pl-0{% endblock %}
 
 {% block content %}
-<div class="max-w-full mx-auto px-4 lg:px-20 py-4 lg:flex gap-6">
-    <div class="lg:flex-1">
-        <div class="shadow-lg">
-            {% if video.video_file %}
-                <video id="player" playsinline controls {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}>
-                    <source src="{{ video.video_file.url }}" type="video/mp4" />
-                </video>
-            {% else %}
-                <div class="aspect-video bg-black rounded-xl flex items-center justify-center text-[#aaaaaa]">No Video File</div>
-            {% endif %}
-        </div>
-        
-        <div class="mt-4">
-            <h1 class="text-xl font-bold leading-tight">{{ video.title }}</h1>
-            
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#303030] pb-4">
-                <div class="flex items-center gap-3">
-                    <a href="{% url 'videos:channel_detail' video.channel.id %}" class="w-10 h-10 rounded-full bg-[#272727] flex items-center justify-center font-medium overflow-hidden border border-[#303030]">
-                        {% if video.channel.thumbnail %}
-                            <img src="{{ video.channel.thumbnail.url }}" alt="{{ video.channel.title }}" class="w-full h-full object-cover" loading="lazy">
-                        {% else %}
-                            {{ video.channel.title|first|upper }}
-                        {% endif %}
-                    </a>
-                    <div>
-                        <a href="{% url 'videos:channel_detail' video.channel.id %}" class="font-bold hover:text-blue-400">{{ video.channel.title }}</a>
-                    </div>
+<div x-data="{ 
+    cinemaMode: localStorage.getItem('cinemaMode') === 'true',
+    playlistMinimized: localStorage.getItem('playlistMinimized') === 'true'
+}" :class="{ 'cinema-mode': cinemaMode }">
+    
+    <!-- Player & Layout Wrapper -->
+    <div :class="cinemaMode ? 'flex flex-col' : 'content-container mt-4'">
+        <div :class="cinemaMode ? 'player-wrapper' : 'lg:flex gap-6'">
+            <!-- Player Section -->
+            <div :class="cinemaMode ? 'player-container' : 'lg:flex-1'">
+                <div class="aspect-video shadow-2xl relative">
+                    {% if video.video_file %}
+                        <video id="player" playsinline controls {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}>
+                            <source src="{{ video.video_file.url }}" type="video/mp4" />
+                        </video>
+                    {% else %}
+                        <div class="aspect-video bg-black rounded-xl flex items-center justify-center text-[#aaaaaa]">No Video File</div>
+                    {% endif %}
                 </div>
-                
-                <div class="flex items-center gap-2">
-                    <div class="flex bg-[#272727] rounded-full overflow-hidden">
-                        <button class="px-4 py-2 hover:bg-[#3f3f3f] flex items-center gap-2 border-r border-[#3f3f3f] text-sm">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
-                            Like
-                        </button>
-                        <button class="px-4 py-2 hover:bg-[#3f3f3f]">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.37-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
-                        </button>
-                    </div>
-                    <button class="bg-[#272727] px-4 py-2 rounded-full hover:bg-[#3f3f3f] flex items-center gap-2 text-sm">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.733 8.267L11.733 0L24 11.467L11.733 22.933L11.733 14.667C3.12 14.667 0 24 0 24C0 12 5.067 8.267 11.733 8.267Z"/></svg>
-                        Share
-                    </button>
+
+                <!-- Info (Hidden here in Cinema Mode, shown below) -->
+                <div :class="cinemaMode ? 'hidden' : 'mt-4'">
+                    {% include 'videos/includes/_video_info.html' %}
                 </div>
-            </div>
-            
-            <div class="mt-4 bg-[#272727] rounded-xl p-3 text-sm hover:bg-[#3f3f3f] cursor-pointer transition-colors" x-data="{ expanded: false }">
-                <div class="font-bold mb-1">{{ video.views }} views • {{ video.published_at|date:"M d, Y" }}</div>
-                <div :class="expanded ? '' : 'line-clamp-2'" class="whitespace-pre-line">{{ video.description }}</div>
-                <button @click.stop="expanded = !expanded" class="font-bold mt-2" x-text="expanded ? 'Show less' : '...more'"></button>
             </div>
 
-            {% if video.chapters %}
-            <div class="mt-6">
-                <h2 class="font-bold mb-4 flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
-                    Chapters
-                </h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {% for chapter in video.chapters %}
-                    <button 
-                        onclick="seekTo({{ chapter.start_time }})"
-                        data-chapter-start="{{ chapter.start_time }}"
-                        class="flex items-center gap-3 p-2 rounded-lg bg-[#272727] hover:bg-[#3f3f3f] text-left transition-colors group border border-transparent">
-                        <span class="text-xs font-mono text-blue-400 group-hover:text-blue-300">
-                            {{ chapter.start_time|floatformat:0 }}s
-                        </span>
-                        <span class="text-sm font-medium truncate">{{ chapter.title }}</span>
-                    </button>
-                    {% endfor %}
+            <!-- Sidebar (Hidden here in Cinema Mode, shown below) -->
+            <div :class="cinemaMode ? 'hidden' : 'lg:w-[400px] flex flex-col gap-6'">
+                {% include 'videos/includes/_video_sidebar.html' %}
+            </div>
+        </div>
+
+        <!-- Cinema Mode Content (Shown only in cinema mode below the player) -->
+        <div x-show="cinemaMode" class="content-container pb-8">
+            <div class="lg:flex gap-6">
+                <div class="lg:flex-1">
+                    {% include 'videos/includes/_video_info.html' %}
+                </div>
+                <div class="lg:w-[400px] flex flex-col gap-6">
+                    {% include 'videos/includes/_video_sidebar.html' %}
                 </div>
             </div>
-            {% endif %}
-        </div>
-    </div>
-    
-    <div class="lg:w-[400px] mt-6 lg:mt-0">
-        <h2 class="font-bold mb-4">Related Videos</h2>
-        <div class="flex flex-col gap-3">
-            <div class="text-[#aaaaaa] text-sm">No related videos available yet.</div>
         </div>
     </div>
 </div>
@@ -118,28 +123,74 @@
         tooltips: { controls: true, seek: true },
     });
 
+    // Handle Cinema Mode & Chapters on Plyr ready
+    player.on('ready', () => {
+        const controls = document.querySelector('.plyr__controls');
+        if (controls) {
+            // Check if already injected to prevent duplicates
+            if (!controls.querySelector('.plyr__control--cinema')) {
+                const cinemaBtn = document.createElement('button');
+                cinemaBtn.type = 'button';
+                cinemaBtn.className = 'plyr__control plyr__control--cinema';
+                cinemaBtn.setAttribute('data-plyr', 'cinema');
+                cinemaBtn.innerHTML = `
+                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                    <span class="plyr__tooltip">Cinema mode</span>
+                `;
+                
+                cinemaBtn.addEventListener('click', () => {
+                    const alpine = document.querySelector('[x-data]').__x.$data;
+                    alpine.cinemaMode = !alpine.cinemaMode;
+                    localStorage.setItem('cinemaMode', alpine.cinemaMode);
+                });
+                
+                const settingsBtn = controls.querySelector('[data-plyr="settings"]');
+                const fullscreenBtn = controls.querySelector('[data-plyr="fullscreen"]');
+                if (settingsBtn) {
+                    controls.insertBefore(cinemaBtn, settingsBtn);
+                } else if (fullscreenBtn) {
+                    controls.insertBefore(cinemaBtn, fullscreenBtn);
+                } else {
+                    controls.appendChild(cinemaBtn);
+                }
+            }
+        }
+
+        // Chapter Markers (Dots)
+        const chapters = {{ video.chapters|safe }};
+        const duration = player.duration;
+        if (chapters.length > 0 && duration > 0) {
+            const progress = document.querySelector('.plyr__progress');
+            if (progress) {
+                chapters.forEach(ch => {
+                    const pos = (ch.start_time / duration) * 100;
+                    const dot = document.createElement('div');
+                    dot.className = 'chapter-dot';
+                    dot.style.left = `${pos}%`;
+                    dot.title = ch.title;
+                    progress.appendChild(dot);
+                });
+            }
+        }
+    });
+
+    // Auto-play
+    player.on('ended', () => {
+        {% if next_video %}
+            window.location.href = "{% url 'videos:video_detail' next_video.id %}?list={{ playlist.id }}";
+        {% endif %}
+    });
+
+    // Scroll active playlist item
+    document.addEventListener('DOMContentLoaded', () => {
+        const active = document.querySelector('.playlist-content .bg-[#272727]');
+        if (active) active.scrollIntoView({ block: 'nearest' });
+    });
+
     window.seekTo = function(seconds) {
         player.currentTime = seconds;
         player.play();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    // Highlighting current chapter
-    player.on('timeupdate', () => {
-        const currentTime = player.currentTime;
-        document.querySelectorAll('[data-chapter-start]').forEach(btn => {
-            const start = parseFloat(btn.dataset.chapterStart);
-            const nextBtn = btn.nextElementSibling;
-            const end = nextBtn ? parseFloat(nextBtn.dataset.chapterStart) : Infinity;
-            
-            if (currentTime >= start && currentTime < end) {
-                btn.classList.add('bg-blue-600/20', 'border-blue-500/50');
-                btn.classList.remove('bg-[#272727]');
-            } else {
-                btn.classList.remove('bg-blue-600/20', 'border-blue-500/50');
-                btn.classList.add('bg-[#272727]');
-            }
-        });
-    });
 </script>
 {% endblock %}

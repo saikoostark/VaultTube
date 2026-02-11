@@ -1,0 +1,41 @@
+{% if playlist %}
+<div class="playlist-wrapper bg-[#0f0f0f] border border-[#303030] rounded-xl overflow-hidden shadow-lg" :class="{ 'playlist-minimized': playlistMinimized }">
+    <div class="bg-[#272727] p-4 flex items-center justify-between cursor-pointer" @click="playlistMinimized = !playlistMinimized; localStorage.setItem('playlistMinimized', playlistMinimized)">
+        <div class="flex flex-col">
+            <h2 class="font-bold text-sm leading-tight">{{ playlist.title }}</h2>
+            <span class="text-[11px] text-[#aaaaaa] mt-0.5">{{ playlist_index }} / {{ playlist_videos|length }}</span>
+        </div>
+        <svg class="w-5 h-5 transition-transform" :class="playlistMinimized ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    </div>
+    <div class="playlist-content max-h-[400px] overflow-y-auto">
+        {% for p_video in playlist_videos %}
+        <a href="{% url 'videos:video_detail' p_video.id %}?list={{ playlist.id }}" 
+           class="flex gap-2 p-2 hover:bg-[#272727] transition-colors {% if p_video.id == video.id %}bg-[#272727]{% endif %}">
+            <div class="w-6 flex-shrink-0 flex items-center justify-center text-[11px] text-[#aaaaaa]">
+                {% if p_video.id == video.id %}
+                    <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                {% else %}
+                    {{ forloop.counter }}
+                {% endif %}
+            </div>
+            <div class="relative w-24 aspect-video rounded overflow-hidden flex-shrink-0 bg-[#3f3f3f]">
+                {% if p_video.thumbnail %}
+                    <img src="{{ p_video.thumbnail.url }}" class="w-full h-full object-cover" loading="lazy">
+                {% endif %}
+            </div>
+            <div class="min-w-0">
+                <h3 class="font-bold text-xs line-clamp-2 leading-tight">{{ p_video.title }}</h3>
+                <div class="text-[10px] text-[#aaaaaa] truncate mt-1">{{ p_video.channel.title }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="related-section">
+    <h2 class="font-bold mb-4">Related Videos</h2>
+    <div class="flex flex-col gap-3">
+        <div class="text-[#aaaaaa] text-sm">No related videos available yet.</div>
+    </div>
+</div>
