@@ -64,6 +64,33 @@ class VideoDetailView(DetailView):
         video_add_to_history(video=video)
         return video
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        playlist_id = self.request.GET.get('list')
+        if playlist_id:
+            try:
+                playlist = playlist_detail(playlist_id=playlist_id)
+                context['playlist'] = playlist
+                playlist_videos = list(playlist.videos.all())
+                context['playlist_videos'] = playlist_videos
+                
+                current_id = self.object.id
+                current_index = -1
+                for i, v in enumerate(playlist_videos):
+                    if v.id == current_id:
+                        current_index = i
+                        break
+                
+                if current_index != -1:
+                    context['playlist_index'] = current_index + 1
+                    if current_index + 1 < len(playlist_videos):
+                        context['next_video'] = playlist_videos[current_index + 1]
+                    if current_index > 0:
+                        context['prev_video'] = playlist_videos[current_index - 1]
+            except Playlist.DoesNotExist:
+                pass
+        return context
+
 class ChannelDetailView(DetailView):
     template_name = 'videos/channel_detail.html'
     context_object_name = 'channel'

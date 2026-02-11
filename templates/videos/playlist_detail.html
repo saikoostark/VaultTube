@@ -14,7 +14,7 @@
             <div class="flex gap-2">
                 {% with first_video=playlist.videos.first %}
                     {% if first_video %}
-                        <a href="{% url 'videos:video_detail' first_video.id %}" class="flex-1 bg-white text-black py-2 rounded-full font-bold text-center hover:bg-[#d9d9d9]">Play all</a>
+                        <a href="{% url 'videos:video_detail' first_video.id %}?list={{ playlist.id }}" class="flex-1 bg-white text-black py-2 rounded-full font-bold text-center hover:bg-[#d9d9d9]">Play all</a>
                     {% endif %}
                 {% endwith %}
                 <button class="bg-[#ffffff1a] p-2 rounded-full hover:bg-[#ffffff33]">
@@ -28,14 +28,14 @@
         {% for video in playlist.videos.all %}
             <div class="flex gap-3 group">
                 <div class="w-8 text-[#aaaaaa] flex items-center justify-center text-sm font-medium">{{ forloop.counter }}</div>
-                <a href="{% url 'videos:video_detail' video.id %}" class="relative w-40 aspect-video rounded-lg overflow-hidden flex-shrink-0 bg-[#272727]">
+                <a href="{% url 'videos:video_detail' video.id %}?list={{ playlist.id }}" class="relative w-40 aspect-video rounded-lg overflow-hidden flex-shrink-0 bg-[#272727]">
                     {% if video.thumbnail %}
                         <img src="{{ video.thumbnail.url }}" class="w-full h-full object-cover" loading="lazy">
                     {% endif %}
                 </a>
                 <div class="flex flex-col gap-1 py-1">
                     <h3 class="font-bold line-clamp-2 text-sm leading-tight group-hover:text-blue-400">
-                        <a href="{% url 'videos:video_detail' video.id %}">{{ video.title }}</a>
+                        <a href="{% url 'videos:video_detail' video.id %}?list={{ playlist.id }}">{{ video.title }}</a>
                     </h3>
                     <div class="text-xs text-[#aaaaaa]">
                         <a href="{% url 'videos:channel_detail' video.channel.id %}" class="hover:text-white">{{ video.channel.title }}</a>
