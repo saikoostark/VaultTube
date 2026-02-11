@@ -3,7 +3,10 @@ from django.views.generic import ListView, DetailView, FormView
 from django.views import View
 from django.http import HttpResponse
 from django.urls import reverse_lazy
-from .selectors import video_list, video_detail, channel_detail, playlist_list, playlist_detail, channel_list
+from .selectors import (
+    video_list, video_timeline, video_detail, channel_detail, 
+    playlist_list, playlist_detail, channel_list
+)
 from .services import (
     video_increment_views, sync_video_from_url, sync_playlist_from_url, 
     video_add_to_history, clear_watch_history, delete_history_item
@@ -18,6 +21,19 @@ class VideoListView(ListView):
     def get_queryset(self):
         search = self.request.GET.get('search')
         return video_list(search=search)
+
+    def get_template_names(self):
+        if self.request.htmx:
+            return ['videos/includes/_video_card_list.html']
+        return [self.template_name]
+
+class TimelineView(ListView):
+    template_name = 'videos/timeline.html'
+    context_object_name = 'video_list'
+    paginate_by = 12
+
+    def get_queryset(self):
+        return video_timeline()
 
     def get_template_names(self):
         if self.request.htmx:

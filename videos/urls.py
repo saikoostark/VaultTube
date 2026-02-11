@@ -5,6 +5,7 @@ app_name = 'videos'
 
 urlpatterns = [
     path('', views.VideoListView.as_view(), name='video_list'),
+    path('timeline/', views.TimelineView.as_view(), name='timeline'),
     path('v/<str:video_id>/', views.VideoDetailView.as_view(), name='video_detail'),
     path('c/<str:channel_id>/', views.ChannelDetailView.as_view(), name='channel_detail'),
     path('channels/', views.ChannelListView.as_view(), name='channel_list'),
