@@ -48,6 +48,11 @@ class ChannelListView(ListView):
     def get_queryset(self):
         return channel_list()
 
+    def get_template_names(self):
+        if self.request.htmx:
+            return ['videos/includes/_channel_card_list.html']
+        return [self.template_name]
+
 class VideoDetailView(DetailView):
     template_name = 'videos/video_detail.html'
     context_object_name = 'video'
@@ -67,12 +72,35 @@ class ChannelDetailView(DetailView):
     def get_object(self):
         return channel_detail(channel_id=self.kwargs.get('channel_id'))
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # We still want the first page of videos here
+        videos = self.object.videos.all().order_by('-published_at')
+        from django.core.paginator import Paginator
+        paginator = Paginator(videos, 12)
+        context['video_list'] = paginator.get_page(1)
+        return context
+
+class ChannelVideosView(ListView):
+    template_name = 'videos/includes/_video_card_list.html'
+    context_object_name = 'video_list'
+    paginate_by = 12
+
+    def get_queryset(self):
+        return Video.objects.filter(channel_id=self.kwargs.get('channel_id')).order_by('-published_at')
+
 class PlaylistListView(ListView):
     template_name = 'videos/playlist_list.html'
     context_object_name = 'playlist_list'
+    paginate_by = 12
     
     def get_queryset(self):
         return playlist_list()
+
+    def get_template_names(self):
+        if self.request.htmx:
+            return ['videos/includes/_playlist_card_list.html']
+        return [self.template_name]
 
 class PlaylistDetailView(DetailView):
     template_name = 'videos/playlist_detail.html'
@@ -89,6 +117,11 @@ class WatchHistoryListView(ListView):
 
     def get_queryset(self):
         return WatchHistory.objects.select_related('video__channel').all()
+
+    def get_template_names(self):
+        if self.request.htmx:
+            return ['videos/includes/_history_item_list.html']
+        return [self.template_name]
 
 class ClearHistoryView(View):
     def post(self, request):

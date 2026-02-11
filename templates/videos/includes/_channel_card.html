@@ -1,0 +1,27 @@
+<div class="flex flex-col items-center gap-4 group">
+    <a href="{% url 'videos:channel_detail' channel.id %}" class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden bg-[#272727] shadow-lg border border-[#303030]">
+        {% if channel.thumbnail %}
+            <img src="{{ channel.thumbnail.url }}" class="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-200" loading="lazy">
+        {% else %}
+            <div class="w-full h-full flex items-center justify-center text-4xl font-bold">{{ channel.title|first|upper }}</div>
+        {% endif %}
+    </a>
+    <div class="text-center">
+        <h3 class="font-bold text-base md:text-lg">
+            <a href="{% url 'videos:channel_detail' channel.id %}" class="hover:text-blue-400">
+                {{ channel.title }}
+            </a>
+        </h3>
+        <div class="text-xs text-[#aaaaaa] mt-1">@{{ channel.id|slice:":10" }}</div>
+        <div class="text-xs text-[#aaaaaa] mt-1">{{ channel.videos.count }} videos</div>
+    </div>
+</div>
+
+{% if forloop.last and page_obj.has_next %}
+    <div hx-get="{{ request.path }}?page={{ page_obj.next_page_number }}"
+         hx-trigger="revealed"
+         hx-swap="afterend"
+         hx-indicator="#spinner"
+         class="hidden">
+    </div>
+{% endif %}

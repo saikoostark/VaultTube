@@ -37,7 +37,7 @@
                 <div class="flex items-center gap-3">
                     <a href="{% url 'videos:channel_detail' video.channel.id %}" class="w-10 h-10 rounded-full bg-[#272727] flex items-center justify-center font-medium overflow-hidden border border-[#303030]">
                         {% if video.channel.thumbnail %}
-                            <img src="{{ video.channel.thumbnail.url }}" alt="{{ video.channel.title }}" class="w-full h-full object-cover rounded-full">
+                            <img src="{{ video.channel.thumbnail.url }}" alt="{{ video.channel.title }}" class="w-full h-full object-cover rounded-full" loading="lazy">
                         {% else %}
                             {{ video.channel.title|first|upper }}
                         {% endif %}

@@ -3,7 +3,7 @@
 {% block title %}{{ playlist.title }} - VaultTube{% endblock %}
 
 {% block content %}
-<div class="max-w-[1700px] mx-auto px-4 py-6 lg:flex gap-8">
+<div class="max-w-full mx-auto px-4 py-6 lg:flex gap-8">
     <div class="lg:w-[350px] mb-8 lg:mb-0">
         <div class="bg-gradient-to-b from-[#272727] to-[#121212] rounded-3xl p-6 shadow-2xl">
             <div class="aspect-video bg-black rounded-xl mb-6 flex items-center justify-center">
@@ -30,7 +30,7 @@
                 <div class="w-8 text-[#aaaaaa] flex items-center justify-center text-sm font-medium">{{ forloop.counter }}</div>
                 <a href="{% url 'videos:video_detail' video.id %}" class="relative w-40 aspect-video rounded-lg overflow-hidden flex-shrink-0 bg-[#272727]">
                     {% if video.thumbnail %}
-                        <img src="{{ video.thumbnail.url }}" class="w-full h-full object-cover">
+                        <img src="{{ video.thumbnail.url }}" class="w-full h-full object-cover" loading="lazy">
                     {% endif %}
                 </a>
                 <div class="flex flex-col gap-1 py-1">

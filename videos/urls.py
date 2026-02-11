@@ -8,6 +8,7 @@ urlpatterns = [
     path('timeline/', views.TimelineView.as_view(), name='timeline'),
     path('v/<str:video_id>/', views.VideoDetailView.as_view(), name='video_detail'),
     path('c/<str:channel_id>/', views.ChannelDetailView.as_view(), name='channel_detail'),
+    path('c/<str:channel_id>/videos/', views.ChannelVideosView.as_view(), name='channel_videos'),
     path('channels/', views.ChannelListView.as_view(), name='channel_list'),
     path('playlists/', views.PlaylistListView.as_view(), name='playlist_list'),
     path('p/<str:playlist_id>/', views.PlaylistDetailView.as_view(), name='playlist_detail'),
