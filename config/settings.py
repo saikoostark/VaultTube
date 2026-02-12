@@ -138,6 +138,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# ChromaDB Settings
+CHROMADB_COLLECTION_CACHE_TTL = 60*2  # seconds - cache TTL for collection reads
+
 if DEBUG_TOOLBAR:
     INTERNAL_IPS = [
         "127.0.0.1",

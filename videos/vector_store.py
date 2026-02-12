@@ -1,4 +1,5 @@
 import os
+import time
 from typing import Optional
 import chromadb
 from chromadb.config import Settings
@@ -15,6 +16,7 @@ SIMILARITY_THRESHOLD = 0.3
 DEFAULT_N_RESULTS = 20
 
 _chroma_client = None
+_collection_cache = {}
 
 
 def get_chroma_client():
@@ -32,7 +34,23 @@ def get_chroma_client():
 
 def get_or_create_collection(name: str):
     client = get_chroma_client()
-    return client.get_or_create_collection(name=name, metadata={"hnsw:space": "cosine"})
+
+    cache_ttl = getattr(settings, "CHROMADB_COLLECTION_CACHE_TTL", 30)
+    now = time.time()
+    cached = _collection_cache.get(name)
+
+    if cached and (now - cached["timestamp"]) < cache_ttl:
+        return cached["collection"]
+
+    try:
+        collection = client.get_collection(name)
+    except Exception:
+        collection = client.create_collection(
+            name=name, metadata={"hnsw:space": "cosine"}
+        )
+
+    _collection_cache[name] = {"collection": collection, "timestamp": now}
+    return collection
 
 
 def init_collections():
