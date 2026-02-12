@@ -10,10 +10,11 @@ from .selectors import (
     video_timeline,
     video_detail,
     channel_detail,
+    channel_list,
     playlist_list,
     playlist_detail,
-    channel_list,
     unified_search,
+    related_videos,
 )
 from .services import (
     sync_video_from_url,
@@ -102,6 +103,8 @@ class VideoDetailView(DetailView):
                         context["prev_video"] = playlist_videos[current_index - 1]
             except Playlist.DoesNotExist:
                 pass
+
+        context["related_videos"] = related_videos(video=self.object, limit=15)
         return context
 
 

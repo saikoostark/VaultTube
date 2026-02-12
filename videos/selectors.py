@@ -116,7 +116,6 @@ def playlist_list() -> QuerySet[Playlist]:
 
 
 def playlist_detail(*, playlist_id: str) -> Playlist:
-    # Order videos by position to match YouTube playlist order
     return Playlist.objects.prefetch_related(
         Prefetch(
             "videos",
@@ -125,3 +124,30 @@ def playlist_detail(*, playlist_id: str) -> Playlist:
             .distinct(),
         )
     ).get(id=playlist_id)
+
+
+def related_videos(*, video: Video, limit: int = 15) -> QuerySet[Video]:
+    text = f"{video.title}"
+    if video.description:
+        text += f" {video.description}"
+
+    vector_results = search_similar(text, collection_name="videos", n_results=limit + 1)
+    video_ids = vector_results["videos"]["ids"]
+
+    video_ids = [vid for vid in video_ids if vid != video.id][:limit]
+
+    if not video_ids:
+        return Video.objects.none()
+
+    preserved = Case(
+        *[When(id=vid, then=Value(idx)) for idx, vid in enumerate(video_ids)],
+        default=Value(len(video_ids)),
+        output_field=IntegerField(),
+    )
+
+    return (
+        Video.objects.select_related("channel")
+        .filter(id__in=video_ids)
+        .annotate(order=preserved)
+        .order_by("order")
+    )
