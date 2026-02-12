@@ -16,7 +16,6 @@
         <div class="text-center md:text-left pt-2">
             <h1 class="text-3xl font-bold mb-1">{{ channel.title }}</h1>
             <div class="text-sm text-[#aaaaaa] mb-4">@{{ channel.id|slice:":10" }} • {{ channel.videos.count }} videos</div>
-            <p class="text-sm text-[#aaaaaa] max-w-2xl mb-6">{{ channel.description }}</p>
         </div>
     </div>
 
@@ -45,7 +44,7 @@
                         <a href="{% url 'videos:video_detail' video.id %}">{{ video.title }}</a>
                     </h3>
                     <div class="text-xs text-[#aaaaaa]">
-                        <div>{{ video.views }} views • {{ video.published_at|timesince }} ago</div>
+                        <div>{{ video.published_at|timesince }} ago</div>
                     </div>
                 </div>
             </div>

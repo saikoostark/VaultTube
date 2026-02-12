@@ -13,9 +13,9 @@
         <h3 class="font-bold line-clamp-2 text-sm md:text-base leading-tight group-hover:text-blue-400">
             <a href="{% url 'videos:video_detail' video.id %}">{{ video.title }}</a>
         </h3>
-        <div class="text-xs text-[#aaaaaa]">
-            <div>{{ video.views }} views • {{ video.published_at|timesince }} ago</div>
-        </div>
+            <div class="text-xs text-[#aaaaaa]">
+                <div>{{ video.published_at|timesince }} ago</div>
+            </div>
     </div>
 </div>
 {% if forloop.last and page_obj.has_next %}

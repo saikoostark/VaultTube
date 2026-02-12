@@ -10,7 +10,7 @@
                 <svg class="w-16 h-16 text-[#aaaaaa]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 9H2V11H19V9ZM19 5H2V7H19V5ZM2 15H15V13H2V15ZM17 13V19L22 16L17 13Z"/></svg>
             </div>
             <h1 class="text-2xl font-bold mb-2">{{ playlist.title }}</h1>
-            <div class="text-sm font-medium mb-4">{{ playlist.videos.count }} videos • Updated {{ playlist.updated_at|date:"M d, Y" }}</div>
+            <div class="text-sm font-medium mb-4">{{ playlist.videos.count }} videos</div>
             <div class="flex gap-2">
                 {% with first_video=playlist.videos.first %}
                     {% if first_video %}

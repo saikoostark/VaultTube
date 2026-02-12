@@ -15,12 +15,6 @@ from .models import (
 )
 
 
-def video_increment_views(*, video: Video) -> Video:
-    video.views += 1
-    video.save(update_fields=["views"])
-    return video
-
-
 def video_add_to_history(*, video: Video) -> WatchHistory:
     # If video already in history, delete the old entry to move it to the top
     WatchHistory.objects.filter(video=video).delete()
@@ -114,7 +108,6 @@ def sync_video_from_url(
         duration=timedelta(seconds=yt.length),
         published_at=published_at,
         chapters=chapters_data,
-        views=yt.views,
     )
 
     # Download thumbnail

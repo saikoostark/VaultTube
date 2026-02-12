@@ -15,7 +15,6 @@ from .selectors import (
     channel_list,
 )
 from .services import (
-    video_increment_views,
     sync_video_from_url,
     sync_playlist_from_url,
     video_add_to_history,
@@ -75,7 +74,6 @@ class VideoDetailView(DetailView):
 
     def get_object(self):
         video = video_detail(video_id=self.kwargs.get("video_id"))
-        video_increment_views(video=video)
         video_add_to_history(video=video)
         return video
 
