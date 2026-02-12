@@ -110,10 +110,14 @@
             </template>
 
             <!-- Hover Time Preview -->
-            <div class="absolute bottom-6 px-2 py-1 bg-black/80 rounded text-xs font-medium translate-x-[-50%] pointer-events-none"
+            <div x-ref="hoverPreview"
+                 class="absolute bottom-6 px-2 py-1 bg-black/80 rounded text-xs font-medium pointer-events-none whitespace-nowrap"
                  x-show="hoverProgress > 0"
-                 :style="`left: ${hoverProgress}%`"
-                 x-text="formatTime(hoverTime)">
+                 :style="`left: ${getHoverPreviewLeft()}px`">
+                <span x-text="formatTime(hoverTime)"></span>
+                <template x-if="getChapterAtTime(hoverTime)">
+                    <span class="text-[#aaa] ml-1" x-text="'• ' + getChapterAtTime(hoverTime).title"></span>
+                </template>
             </div>
         </div>
 
@@ -333,16 +337,18 @@
 
             updateCurrentChapter() {
                 if (this.chapterSegments.length === 0) return;
-                const time = this.currentTime;
-                let found = null;
+                this.currentChapter = this.getChapterAtTime(this.currentTime) || this.chapterSegments[0];
+            },
+
+            getChapterAtTime(time) {
+                if (this.chapterSegments.length === 0) return null;
                 for (let i = 0; i < this.chapterSegments.length; i++) {
                     const ch = this.chapterSegments[i];
                     if (time >= ch.start_time && time < ch.start_time + ch.duration) {
-                        found = ch;
-                        break;
+                        return ch;
                     }
                 }
-                this.currentChapter = found || this.chapterSegments[0];
+                return null;
             },
 
             changeVolume(delta) {
@@ -398,7 +404,6 @@
             },
 
             handleHoverProgress(e) {
-                // Safety: if dragging is true but no mouse button is pressed, reset it
                 if (this.isDragging && e.buttons === 0) {
                     this.isDragging = false;
                 }
@@ -407,6 +412,23 @@
                 const x = e.clientX - rect.left;
                 this.hoverProgress = Math.max(0, Math.min((x / rect.width) * 100, 100));
                 this.hoverTime = (this.hoverProgress / 100) * this.duration;
+            },
+
+            getHoverPreviewLeft() {
+                const barRect = this.$refs.progressBar?.getBoundingClientRect();
+                const preview = this.$refs.hoverPreview;
+                if (!barRect || !preview) return 0;
+                
+                const barWidth = barRect.width;
+                const previewWidth = preview.offsetWidth;
+                const mouseX = (this.hoverProgress / 100) * barWidth;
+                
+                let left = mouseX - previewWidth / 2;
+                
+                if (left < 0) left = 0;
+                if (left + previewWidth > barWidth) left = barWidth - previewWidth;
+                
+                return left;
             },
 
             startSeeking(e) {
