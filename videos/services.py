@@ -5,6 +5,7 @@ import tempfile
 from datetime import timedelta
 from django.core.files.base import ContentFile
 from django.utils import timezone
+from django.db import transaction
 from pytubefix import YouTube, Playlist, Channel as YTChannel
 from .models import (
     Video,
@@ -13,6 +14,14 @@ from .models import (
     WatchHistory,
     PlaylistVideo,
     Chapter,
+    Note,
+)
+from .vector_store import (
+    delete_embedding,
+    COLLECTION_VIDEOS,
+    COLLECTION_CHANNELS,
+    COLLECTION_PLAYLISTS,
+    COLLECTION_NOTES,
 )
 
 
@@ -217,3 +226,64 @@ def sync_playlist_from_url(
             print(f"❌ Failed to sync video {video_url}: {e}")
 
     return video_playlist
+
+
+def delete_video(*, video_id: str) -> Video:
+    video = Video.objects.get(id=video_id)
+
+    delete_embedding(COLLECTION_VIDEOS, video.id)
+
+    for note in video.notes.all():
+        delete_embedding(COLLECTION_NOTES, str(note.id))
+
+    if video.thumbnail:
+        try:
+            if os.path.isfile(video.thumbnail.path):
+                os.remove(video.thumbnail.path)
+        except (ValueError, OSError):
+            pass
+
+    if video.video_file:
+        try:
+            if os.path.isfile(video.video_file.path):
+                os.remove(video.video_file.path)
+        except (ValueError, OSError):
+            pass
+
+    video.delete()
+    return video
+
+
+def delete_playlist(*, playlist_id: str, delete_videos: bool = False):
+    playlist = VideoPlaylist.objects.get(id=playlist_id)
+
+    delete_embedding(COLLECTION_PLAYLISTS, playlist.id)
+
+    if delete_videos:
+        for video in playlist.videos.all():
+            delete_video(video_id=video.id)
+        playlist.delete()
+    else:
+        playlist.delete()
+
+
+def delete_channel(*, channel_id: str):
+    channel = Channel.objects.get(id=channel_id)
+
+    delete_embedding(COLLECTION_CHANNELS, channel.id)
+
+    for video in channel.videos.all():
+        delete_video(video_id=video.id)
+
+    for playlist in VideoPlaylist.objects.filter(videos__channel=channel).distinct():
+        delete_embedding(COLLECTION_PLAYLISTS, playlist.id)
+        playlist.delete()
+
+    if channel.thumbnail:
+        try:
+            if os.path.isfile(channel.thumbnail.path):
+                os.remove(channel.thumbnail.path)
+        except (ValueError, OSError):
+            pass
+
+    channel.delete()

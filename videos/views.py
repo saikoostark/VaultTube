@@ -22,6 +22,9 @@ from .services import (
     video_add_to_history,
     clear_watch_history,
     delete_history_item,
+    delete_video,
+    delete_playlist,
+    delete_channel,
 )
 from .models import Video, WatchHistory, Channel, Playlist, Note
 from .pagination import (
@@ -385,3 +388,28 @@ class SearchView(View):
                 "total_results": total_results,
             },
         )
+
+
+class DeleteVideoView(View):
+    def delete(self, request, video_id):
+        delete_video(video_id=video_id)
+        response = HttpResponse()
+        response["HX-Redirect"] = reverse_lazy("videos:timeline")
+        return response
+
+
+class DeletePlaylistView(View):
+    def delete(self, request, playlist_id):
+        delete_videos = request.GET.get("delete_videos") == "true"
+        delete_playlist(playlist_id=playlist_id, delete_videos=delete_videos)
+        response = HttpResponse()
+        response["HX-Redirect"] = reverse_lazy("videos:playlist_list")
+        return response
+
+
+class DeleteChannelView(View):
+    def delete(self, request, channel_id):
+        delete_channel(channel_id=channel_id)
+        response = HttpResponse()
+        response["HX-Redirect"] = reverse_lazy("videos:channel_list")
+        return response

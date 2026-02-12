@@ -17,9 +17,29 @@
                         <a href="{% url 'videos:video_detail' first_video.id %}?list={{ playlist.id }}" class="flex-1 bg-white text-black py-2 rounded-full font-bold text-center hover:bg-[#d9d9d9]">Play all</a>
                     {% endif %}
                 {% endwith %}
-                <button class="bg-[#ffffff1a] p-2 rounded-full hover:bg-[#ffffff33]">
-                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
-                </button>
+                <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                    <button @click="open = !open" class="bg-[#ffffff1a] p-2 rounded-full hover:bg-[#ffffff33]">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                    </button>
+                    <div x-show="open" x-cloak class="absolute left-0 top-full mt-2 bg-[#212121] rounded-lg shadow-xl overflow-hidden min-w-[200px] z-50">
+                        <button 
+                            hx-delete="{% url 'videos:playlist_delete' playlist.id %}"
+                            hx-confirm="Delete this playlist? Videos will be kept."
+                            hx-push-url="true"
+                            class="w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-3 text-[#aaaaaa]">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            Delete Playlist Only
+                        </button>
+                        <button 
+                            hx-delete="{% url 'videos:playlist_delete' playlist.id %}?delete_videos=true"
+                            hx-confirm="Delete this playlist AND all its videos? This cannot be undone."
+                            hx-push-url="true"
+                            class="w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-3 text-red-400">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            Delete Playlist & Videos
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

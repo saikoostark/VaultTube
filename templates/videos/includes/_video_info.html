@@ -36,6 +36,21 @@
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.733 8.267L11.733 0L24 11.467L11.733 22.933L11.733 14.667C3.12 14.667 0 24 0 24C0 12 5.067 8.267 11.733 8.267Z"/></svg>
                 Share
             </button>
+            <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                <button @click="open = !open" class="bg-[#272727] p-2 rounded-full hover:bg-[#3f3f3f]">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </button>
+                <div x-show="open" x-cloak class="absolute right-0 top-full mt-2 bg-[#212121] rounded-lg shadow-xl overflow-hidden min-w-[160px] z-50">
+                    <button 
+                        hx-delete="{% url 'videos:video_delete' video.id %}"
+                        hx-confirm="Are you sure you want to delete this video? This will also delete all notes and remove it from playlists."
+                        hx-push-url="true"
+                        class="w-full px-4 py-2 text-left text-sm hover:bg-white/10 flex items-center gap-3 text-red-400">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                        Delete Video
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
     

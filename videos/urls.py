@@ -49,4 +49,19 @@ urlpatterns = [
         views.VideoFileStreamView.as_view(),
         name="video_stream",
     ),
+    path(
+        "v/<str:video_id>/delete/",
+        views.DeleteVideoView.as_view(),
+        name="video_delete",
+    ),
+    path(
+        "p/<str:playlist_id>/delete/",
+        views.DeletePlaylistView.as_view(),
+        name="playlist_delete",
+    ),
+    path(
+        "c/<str:channel_id>/delete/",
+        views.DeleteChannelView.as_view(),
+        name="channel_delete",
+    ),
 ]
