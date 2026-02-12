@@ -9,6 +9,7 @@ logging.getLogger("transformers").setLevel(logging.ERROR)
 
 _embedding_model = None
 _model_lock = threading.Lock()
+_preload_thread = None
 
 MODEL_NAME = "all-MiniLM-L6-v2"
 MODEL_CACHE_DIR = os.path.join(settings.BASE_DIR, ".model_cache")
@@ -39,6 +40,19 @@ def get_embedding_model():
 
 def preload_model():
     get_embedding_model()
+
+
+def start_background_preload():
+    global _preload_thread
+
+    if _preload_thread is not None:
+        return
+
+    def _load():
+        get_embedding_model()
+
+    _preload_thread = threading.Thread(target=_load, daemon=True)
+    _preload_thread.start()
 
 
 def get_embedding(text: str) -> Optional[list[float]]:

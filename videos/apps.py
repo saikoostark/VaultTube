@@ -7,6 +7,6 @@ class VideosConfig(AppConfig):
 
     def ready(self):
         import videos.signals
-        from videos.embeddings import preload_model
+        from videos.embeddings import start_background_preload
 
-        preload_model()
+        start_background_preload()
