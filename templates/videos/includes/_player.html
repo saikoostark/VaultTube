@@ -77,6 +77,8 @@
                class="w-full h-full object-contain cursor-pointer"
                @click="togglePlay()"
                @dblclick="toggleFullscreen()"
+               @play="playing = true"
+               @pause="playing = false"
                @timeupdate="updateProgress()"
                @loadedmetadata="initPlayer()"
                @loadeddata="extractThumbnailColors()"
