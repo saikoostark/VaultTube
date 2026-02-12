@@ -9,6 +9,7 @@ logging.getLogger("transformers").setLevel(logging.ERROR)
 
 _embedding_model = None
 _model_lock = threading.Lock()
+_encode_lock = threading.Lock()
 _preload_thread = None
 
 MODEL_NAME = "all-MiniLM-L6-v2"
@@ -59,7 +60,8 @@ def get_embedding(text: str) -> Optional[list[float]]:
     if not text or not text.strip():
         return None
     model = get_embedding_model()
-    embedding = model.encode(text.strip(), convert_to_numpy=True)
+    with _encode_lock:
+        embedding = model.encode(text.strip(), convert_to_numpy=True)
     return embedding.tolist()
 
 
@@ -78,7 +80,8 @@ def get_embeddings(texts: list[str]) -> list[Optional[list[float]]]:
         return [None] * len(texts)
 
     model = get_embedding_model()
-    embeddings = model.encode(valid_texts, convert_to_numpy=True)
+    with _encode_lock:
+        embeddings = model.encode(valid_texts, convert_to_numpy=True)
 
     result = [None] * len(texts)
     for idx, embedding in zip(valid_indices, embeddings):
