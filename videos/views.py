@@ -24,6 +24,12 @@ from .services import (
     delete_history_item,
 )
 from .models import Video, WatchHistory, Channel, Playlist, Note
+from .pagination import (
+    get_timeline_cursor,
+    get_watch_history_cursor,
+    get_channel_videos_cursor,
+    get_playlist_list_cursor,
+)
 
 
 class VideoListView(ListView):
@@ -40,18 +46,23 @@ class VideoListView(ListView):
         return [self.template_name]
 
 
-class TimelineView(ListView):
+class TimelineView(View):
     template_name = "videos/timeline.html"
-    context_object_name = "video_list"
-    paginate_by = 12
+    partial_template = "videos/includes/_video_card_list.html"
 
-    def get_queryset(self):
-        return video_timeline()
+    def get(self, request):
+        cursor = request.GET.get("cursor")
+        page_data = get_timeline_cursor(cursor=cursor, limit=12)
 
-    def get_template_names(self):
-        if self.request.htmx:
-            return ["videos/includes/_video_card_list.html"]
-        return [self.template_name]
+        context = {
+            "video_list": page_data["items"],
+            "next_cursor": page_data["next_cursor"],
+            "has_next": page_data["has_next"],
+        }
+
+        if request.htmx:
+            return render(request, self.partial_template, context)
+        return render(request, self.template_name, context)
 
 
 class ChannelListView(ListView):
@@ -118,11 +129,14 @@ class ChannelDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        videos = self.object.videos.all().order_by("-published_at")
-        from django.core.paginator import Paginator
+        page_data = get_channel_videos_cursor(
+            channel_id=self.object.id, cursor=None, limit=12
+        )
 
-        paginator = Paginator(videos, 12)
-        context["video_list"] = paginator.get_page(1)
+        context["video_list"] = page_data["items"]
+        context["next_cursor"] = page_data["next_cursor"]
+        context["has_next"] = page_data["has_next"]
+
         from .models import Playlist
         from django.db.models import Prefetch
 
@@ -141,29 +155,42 @@ class ChannelDetailView(DetailView):
         return context
 
 
-class ChannelVideosView(ListView):
+class ChannelVideosView(View):
     template_name = "videos/includes/_channel_video_card_list.html"
-    context_object_name = "video_list"
-    paginate_by = 12
 
-    def get_queryset(self):
-        return Video.objects.filter(channel_id=self.kwargs.get("channel_id")).order_by(
-            "-published_at"
+    def get(self, request, channel_id):
+        cursor = request.GET.get("cursor")
+        page_data = get_channel_videos_cursor(
+            channel_id=channel_id, cursor=cursor, limit=12
         )
 
+        context = {
+            "video_list": page_data["items"],
+            "next_cursor": page_data["next_cursor"],
+            "has_next": page_data["has_next"],
+            "channel_id": channel_id,
+        }
 
-class PlaylistListView(ListView):
+        return render(request, self.template_name, context)
+
+
+class PlaylistListView(View):
     template_name = "videos/playlist_list.html"
-    context_object_name = "playlist_list"
-    paginate_by = 12
+    partial_template = "videos/includes/_playlist_card_list.html"
 
-    def get_queryset(self):
-        return playlist_list()
+    def get(self, request):
+        cursor = request.GET.get("cursor")
+        page_data = get_playlist_list_cursor(cursor=cursor, limit=12)
 
-    def get_template_names(self):
-        if self.request.htmx:
-            return ["videos/includes/_playlist_card_list.html"]
-        return [self.template_name]
+        context = {
+            "playlist_list": page_data["items"],
+            "next_cursor": page_data["next_cursor"],
+            "has_next": page_data["has_next"],
+        }
+
+        if request.htmx:
+            return render(request, self.partial_template, context)
+        return render(request, self.template_name, context)
 
 
 class PlaylistDetailView(DetailView):
@@ -175,18 +202,23 @@ class PlaylistDetailView(DetailView):
         return playlist_detail(playlist_id=self.kwargs.get("playlist_id"))
 
 
-class WatchHistoryListView(ListView):
+class WatchHistoryListView(View):
     template_name = "videos/history.html"
-    context_object_name = "history_list"
-    paginate_by = 20
+    partial_template = "videos/includes/_history_item_list.html"
 
-    def get_queryset(self):
-        return WatchHistory.objects.select_related("video__channel").all()
+    def get(self, request):
+        cursor = request.GET.get("cursor")
+        page_data = get_watch_history_cursor(cursor=cursor, limit=12)
 
-    def get_template_names(self):
-        if self.request.htmx:
-            return ["videos/includes/_history_item_list.html"]
-        return [self.template_name]
+        context = {
+            "history_list": page_data["items"],
+            "next_cursor": page_data["next_cursor"],
+            "has_next": page_data["has_next"],
+        }
+
+        if request.htmx:
+            return render(request, self.partial_template, context)
+        return render(request, self.template_name, context)
 
 
 class ClearHistoryView(View):
