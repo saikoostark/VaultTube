@@ -15,4 +15,5 @@ urlpatterns = [
     path('history/', views.WatchHistoryListView.as_view(), name='history'),
     path('history/clear/', views.ClearHistoryView.as_view(), name='history_clear'),
     path('history/<int:history_id>/delete/', views.DeleteHistoryItemView.as_view(), name='history_delete'),
+    path('stream/<str:video_id>/', views.VideoFileStreamView.as_view(), name='video_stream'),
 ]

@@ -3,56 +3,35 @@
 {% block title %}{{ video.title }} - VaultTube{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
 <style>
-    :root {
-        --plyr-color-main: #ff0000;
-    }
-    .plyr--video {
-        border-radius: 12px;
-    }
+    /* Prevent layout shift during Alpine initialization */
+    [x-cloak] { display: none !important; }
     
-    /* Cinema Mode Styles */
-    .cinema-mode .player-wrapper {
-        background: #000;
-        width: 100%;
-        margin-bottom: 24px;
-    }
-    .cinema-mode .player-container {
-        max-width: 1280px;
-        margin: 0 auto;
-    }
-    
-    /* Layout alignment */
-    .content-container {
-        max-width: 1700px;
+    /* Standard YouTube spacing */
+    .video-container-normal {
+        max-width: 1500px; /* Reduced from 1700px for better "Normal" feel */
         margin: 0 auto;
         padding: 0 1rem;
     }
+    
     @media (min-width: 1024px) {
-        .content-container {
-            padding: 0 80px;
+        .video-container-normal {
+            padding: 0 24px;
         }
     }
 
-    /* Chapter markers on Plyr progress bar */
-    .plyr__progress {
-        position: relative;
-    }
-    .chapter-dot {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 2px;
-        background: rgba(255, 255, 255, 0.4);
-        z-index: 5;
-        pointer-events: none;
+    /* Player background in cinema mode */
+    .cinema-bg {
+        background: #000;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding: 0;
     }
 
-    /* Custom Cinema Button Styling */
-    .plyr__control--cinema svg {
-        width: 20px;
-        height: 20px;
+    /* Transition for layout changes */
+    .layout-transition {
+        transition: all 0.3s ease-in-out;
     }
 </style>
 {% endblock %}
@@ -64,133 +43,58 @@
 <div x-data="{ 
     cinemaMode: localStorage.getItem('cinemaMode') === 'true',
     playlistMinimized: localStorage.getItem('playlistMinimized') === 'true'
-}" :class="{ 'cinema-mode': cinemaMode }">
+}" x-cloak>
     
-    <!-- Player & Layout Wrapper -->
-    <div :class="cinemaMode ? 'flex flex-col' : 'content-container mt-4'">
-        <div :class="cinemaMode ? 'player-wrapper' : 'lg:flex gap-6'">
-            <!-- Player Section -->
-            <div :class="cinemaMode ? 'player-container' : 'lg:flex-1'">
-                <div class="aspect-video shadow-2xl relative">
-                    {% if video.video_file %}
-                        <video id="player" playsinline controls {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}>
-                            <source src="{{ video.video_file.url }}" type="video/mp4" />
-                        </video>
-                    {% else %}
-                        <div class="aspect-video bg-black rounded-xl flex items-center justify-center text-[#aaaaaa]">No Video File</div>
-                    {% endif %}
+    <!-- Unified Layout Wrapper -->
+    <div class="flex flex-col w-full">
+        
+        <!-- Player Row -->
+        <div :class="cinemaMode ? 'cinema-bg mb-6' : 'video-container-normal mt-4'">
+            <div class="flex w-full gap-6" :class="cinemaMode ? '' : 'lg:flex-row flex-col'">
+                
+                <!-- Main Player Column -->
+                <div class="flex-1 min-w-0" :class="cinemaMode ? 'max-w-[1280px]' : ''">
+                    {% include 'videos/includes/_player.html' %}
+                    
+                    <!-- Info Section (Visible here only in NORMAL mode) -->
+                    <div x-show="!cinemaMode" class="mt-4">
+                        {% include 'videos/includes/_video_info.html' %}
+                    </div>
                 </div>
 
-                <!-- Info (Hidden here in Cinema Mode, shown below) -->
-                <div :class="cinemaMode ? 'hidden' : 'mt-4'">
-                    {% include 'videos/includes/_video_info.html' %}
-                </div>
-            </div>
-
-            <!-- Sidebar (Hidden here in Cinema Mode, shown below) -->
-            <div :class="cinemaMode ? 'hidden' : 'lg:w-[400px] flex flex-col gap-6'">
-                {% include 'videos/includes/_video_sidebar.html' %}
-            </div>
-        </div>
-
-        <!-- Cinema Mode Content (Shown only in cinema mode below the player) -->
-        <div x-show="cinemaMode" class="content-container pb-8">
-            <div class="lg:flex gap-6">
-                <div class="lg:flex-1">
-                    {% include 'videos/includes/_video_info.html' %}
-                </div>
-                <div class="lg:w-[400px] flex flex-col gap-6">
+                <!-- Sidebar Column (Visible here only in NORMAL mode) -->
+                <div x-show="!cinemaMode" class="lg:w-[400px] flex-shrink-0">
                     {% include 'videos/includes/_video_sidebar.html' %}
                 </div>
             </div>
         </div>
+
+        <!-- Cinema Mode Secondary Content Row (Info and Sidebar below player) -->
+        <div x-show="cinemaMode" class="video-container-normal pb-10">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <div class="flex-1 min-w-0">
+                    {% include 'videos/includes/_video_info.html' %}
+                </div>
+                <div class="lg:w-[400px] flex-shrink-0">
+                    {% include 'videos/includes/_video_sidebar.html' %}
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
 <script>
-    const player = new Plyr('#player', {
-        controls: [
-            'play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 
-            'captions', 'settings', 'pip', 'airplay', 'fullscreen'
-        ],
-        settings: ['quality', 'speed', 'loop'],
-        invertTime: false,
-        toggleInvert: false,
-        keyboard: { focused: true, global: true },
-        tooltips: { controls: true, seek: true },
-    });
-
-    // Handle Cinema Mode & Chapters on Plyr ready
-    player.on('ready', () => {
-        const controls = document.querySelector('.plyr__controls');
-        if (controls) {
-            // Check if already injected to prevent duplicates
-            if (!controls.querySelector('.plyr__control--cinema')) {
-                const cinemaBtn = document.createElement('button');
-                cinemaBtn.type = 'button';
-                cinemaBtn.className = 'plyr__control plyr__control--cinema';
-                cinemaBtn.setAttribute('data-plyr', 'cinema');
-                cinemaBtn.innerHTML = `
-                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-                    <span class="plyr__tooltip">Cinema mode</span>
-                `;
-                
-                cinemaBtn.addEventListener('click', () => {
-                    const alpine = document.querySelector('[x-data]').__x.$data;
-                    alpine.cinemaMode = !alpine.cinemaMode;
-                    localStorage.setItem('cinemaMode', alpine.cinemaMode);
-                });
-                
-                const settingsBtn = controls.querySelector('[data-plyr="settings"]');
-                const fullscreenBtn = controls.querySelector('[data-plyr="fullscreen"]');
-                if (settingsBtn) {
-                    controls.insertBefore(cinemaBtn, settingsBtn);
-                } else if (fullscreenBtn) {
-                    controls.insertBefore(cinemaBtn, fullscreenBtn);
-                } else {
-                    controls.appendChild(cinemaBtn);
-                }
-            }
-        }
-
-        // Chapter Markers (Dots)
-        const chapters = {{ video.chapters|safe }};
-        const duration = player.duration;
-        if (chapters.length > 0 && duration > 0) {
-            const progress = document.querySelector('.plyr__progress');
-            if (progress) {
-                chapters.forEach(ch => {
-                    const pos = (ch.start_time / duration) * 100;
-                    const dot = document.createElement('div');
-                    dot.className = 'chapter-dot';
-                    dot.style.left = `${pos}%`;
-                    dot.title = ch.title;
-                    progress.appendChild(dot);
-                });
-            }
-        }
-    });
-
-    // Auto-play
-    player.on('ended', () => {
-        {% if next_video %}
-            window.location.href = "{% url 'videos:video_detail' next_video.id %}?list={{ playlist.id }}";
-        {% endif %}
-    });
-
-    // Scroll active playlist item
-    document.addEventListener('DOMContentLoaded', () => {
-        const active = document.querySelector('.playlist-content .bg-[#272727]');
-        if (active) active.scrollIntoView({ block: 'nearest' });
-    });
-
+    // Global seekTo for info/chapter buttons
     window.seekTo = function(seconds) {
-        player.currentTime = seconds;
-        player.play();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const video = document.getElementById('main-video');
+        if (video) {
+            video.currentTime = seconds;
+            video.play();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     }
 </script>
 {% endblock %}

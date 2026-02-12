@@ -1,0 +1,490 @@
+<div id="vt-player-root" 
+     class="relative group w-full aspect-video bg-black overflow-hidden select-none"
+     x-data="vaultTubePlayer({
+        chapters: {{ video.chapters|safe }},
+        nextVideoUrl: '{% if next_video %}{% url 'videos:video_detail' next_video.id %}?list={{ playlist.id }}{% endif %}'
+     })"
+     @mousemove="showControls()"
+     @mouseleave="hideControls()"
+     :class="{ 'cursor-none': !controlsVisible && playing }">
+    
+    <style>
+        .volume-slider-input {
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            height: 3px;
+            border-radius: 2px;
+            outline: none;
+            transition: width 0.2s ease-in-out;
+        }
+        .volume-slider-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        .volume-slider-input::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .chapter-segment:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+    </style>
+
+    <!-- Video Element -->
+    <video id="main-video" 
+           class="w-full h-full cursor-pointer"
+           @click="togglePlay()"
+           @dblclick="toggleFullscreen()"
+           @timeupdate="updateProgress()"
+           @loadedmetadata="initPlayer()"
+           @durationchange="duration = $el.duration"
+           @seeking="isSeeking = true"
+           @seeked="isSeeking = false"
+           @ended="handleEnded()"
+           playsinline
+           {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}>
+        <source src="{% url 'videos:video_stream' video.id %}" type="video/mp4" />
+    </video>
+
+    <!-- Big Play/Pause Overlay -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none" x-show="!playing || showOverlayIcon">
+        <div class="bg-black/50 rounded-full p-6 transition-transform duration-200"
+             :class="showOverlayIcon ? 'scale-100 opacity-100' : 'scale-150 opacity-0'">
+            <template x-if="playing">
+                <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </template>
+            <template x-if="!playing">
+                <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </template>
+        </div>
+    </div>
+
+    <!-- Bottom Controls Gradient -->
+    <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 to-transparent pointer-events-none transition-opacity duration-300"
+         :class="controlsVisible ? 'opacity-100' : 'opacity-0'"></div>
+
+    <!-- Controls Container -->
+    <div class="absolute inset-x-0 bottom-0 p-3 flex flex-col gap-2 transition-opacity duration-300"
+         :class="controlsVisible ? 'opacity-100' : 'opacity-0'">
+        
+        <!-- Progress Bar (Chaptered) -->
+        <div class="relative h-1.5 group/progress cursor-pointer flex items-end mb-1"
+             x-ref="progressBar"
+             @mousedown="isDragging = true; startSeeking($event)"
+             @mousemove="handleHoverProgress($event); if(isDragging) startSeeking($event)"
+             @mouseup.window="isDragging = false"
+             @mouseleave="hoverProgress = 0">
+            
+            <template x-if="chapters.length === 0">
+                <div class="relative w-full h-1 group-hover/progress:h-1.5 transition-all bg-white/20 overflow-hidden">
+                    <div class="absolute inset-y-0 left-0 bg-red-600" :style="`width: ${progress}%`"></div>
+                </div>
+            </template>
+
+            <template x-if="chapters.length > 0">
+                <div class="flex w-full h-1 group-hover/progress:h-1.5 transition-all">
+                    <template x-for="(chapter, index) in chapterSegments" :key="index">
+                        <div class="relative h-full bg-white/20 chapter-segment" :style="`width: ${chapter.percentWidth}%`">
+                            <div class="absolute inset-y-0 left-0 bg-red-600" 
+                                 :style="`width: ${calculateChapterProgress(chapter)}%`"
+                                 :class="currentTime < chapter.start_time ? 'hidden' : ''"></div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Hover Time Preview -->
+            <div class="absolute bottom-6 px-2 py-1 bg-black/80 rounded text-xs font-medium translate-x-[-50%] pointer-events-none"
+                 x-show="hoverProgress > 0"
+                 :style="`left: ${hoverProgress}%`"
+                 x-text="formatTime(hoverTime)">
+            </div>
+        </div>
+
+        <!-- Buttons Row -->
+        <div class="flex items-center justify-between pointer-events-auto">
+            <div class="flex items-center gap-2 lg:gap-4">
+                <!-- Play/Pause -->
+                <button @click="togglePlay()" class="hover:scale-110 transition-transform">
+                    <template x-if="!playing">
+                        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </template>
+                    <template x-if="playing">
+                        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </template>
+                </button>
+
+                <!-- Next Button -->
+                <button @click="playNext()" class="hover:scale-110 transition-transform" :class="!nextVideoUrl ? 'opacity-30 cursor-not-allowed' : ''">
+                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+
+                <!-- Volume -->
+                <div class="flex items-center gap-0 group/volume"
+                     @mouseenter="volumeSliderVisible = true"
+                     @mouseleave="if(!volumeLocked) volumeSliderVisible = false">
+                    <button @click="toggleMute()" class="p-1 hover:scale-110 transition-transform">
+                        <template x-if="muted || volume == 0">
+                            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                        </template>
+                        <template x-if="!muted && volume > 0 && volume < 0.5">
+                            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M7 9v6h4l5 5V4l-5 5H7zm11.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                        </template>
+                        <template x-if="!muted && volume >= 0.5">
+                            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4l-5 5H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                        </template>
+                    </button>
+                    <div class="overflow-hidden transition-all duration-300 flex items-center"
+                         :class="volumeSliderVisible ? 'w-16 ml-2' : 'w-0'">
+                        <input type="range" min="0" max="1" step="0.05" x-model="volume" 
+                               @mousedown="volumeLocked = true"
+                               @mouseup="volumeLocked = false"
+                               class="volume-slider-input w-16 cursor-pointer"
+                               :style="`background: linear-gradient(to right, white ${volume * 100}%, rgba(255,255,255,0.3) ${volume * 100}%);`"
+                        >
+                    </div>
+                </div>
+
+                <!-- Time & Chapter Display -->
+                <div class="text-xs font-medium text-white flex items-center gap-1">
+                    <span x-text="formatTime(currentTime)"></span>
+                    <span>/</span>
+                    <span x-text="formatTime(duration)"></span>
+                    <template x-if="currentChapter">
+                        <div class="flex items-center gap-2 ml-4">
+                            <span class="text-[#aaaaaa]">•</span>
+                            <span class="truncate max-w-[150px] lg:max-w-[300px]" x-text="currentChapter.title"></span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 lg:gap-4">
+                <!-- Speed Menu -->
+                <div class="relative" x-data="{ open: false }" @click.away="open = false">
+                    <button @click="open = !open" class="text-xs font-bold px-2 py-1 rounded hover:bg-white/10 transition-colors" x-text="`${playbackRate}x`"></button>
+                    <div class="absolute bottom-full right-0 mb-2 bg-[#1a1a1a] rounded-lg shadow-xl overflow-hidden min-w-[100px] max-h-[300px] overflow-y-auto" x-show="open" x-cloak>
+                        <template x-for="rate in speeds" :key="rate">
+                            <button @click="playbackRate = rate; open = false" 
+                                    class="w-full px-4 py-2 text-left text-xs hover:bg-white/10 flex justify-between items-center"
+                                    :class="playbackRate == rate ? 'text-red-600 font-bold' : ''">
+                                <span x-text="`${rate}x`"></span >
+                                <span x-show="playbackRate == rate">✓</span>
+                            </button>
+                        </template>
+                        <button @click="let custom = prompt('Enter speed (0.25 - 16):', playbackRate); if(custom && !isNaN(custom)) { playbackRate = parseFloat(custom); }; open = false"
+                                class="w-full px-4 py-2 text-left text-xs hover:bg-white/10 border-t border-white/10 text-blue-400">
+                            Custom...
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cinema Mode -->
+                <button @click="cinemaMode = !cinemaMode; localStorage.setItem('cinemaMode', cinemaMode)" 
+                        class="hover:scale-110 transition-transform" 
+                        title="Cinema Mode">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                    </svg>
+                </button>
+
+                <!-- Fullscreen -->
+                <button @click="toggleFullscreen()" class="hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function vaultTubePlayer(config) {
+        return {
+            playing: false,
+            currentTime: 0,
+            duration: 0,
+            progress: 0,
+            isDragging: false,
+            isSeeking: false,
+            volume: localStorage.getItem('playerVolume') || 1,
+            muted: false,
+            volumeSliderVisible: false,
+            volumeLocked: false,
+            volumeTimer: null,
+            playbackRate: 1,
+            controlsVisible: true,
+            controlsTimeout: null,
+            chapters: config.chapters || [],
+            chapterSegments: [],
+            currentChapter: null,
+            hoverProgress: 0,
+            hoverTime: 0,
+            showOverlayIcon: false,
+            speeds: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3, 4],
+            nextVideoUrl: config.nextVideoUrl,
+
+            initPlayer() {
+                const video = document.getElementById('main-video');
+                this.duration = video.duration || 0;
+                video.volume = this.volume;
+                video.playbackRate = this.playbackRate;
+                
+                this.initChapterSegments();
+
+                window.addEventListener('mouseup', () => {
+                    this.isDragging = false;
+                });
+
+                window.addEventListener('keydown', (e) => {
+                    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+                    
+                    switch(e.key.toLowerCase()) {
+                        case ' ':
+                        case 'k':
+                            this.togglePlay();
+                            e.preventDefault();
+                            break;
+                        case 'f':
+                            this.toggleFullscreen();
+                            break;
+                        case 'm':
+                            this.toggleMute();
+                            break;
+                        case 'j':
+                            this.seek(-10);
+                            break;
+                        case 'l':
+                            this.seek(10);
+                            break;
+                        case 'arrowleft':
+                            this.seek(-5);
+                            break;
+                        case 'arrowright':
+                            this.seek(5);
+                            break;
+                        case 'arrowup':
+                            this.changeVolume(0.05);
+                            e.preventDefault();
+                            break;
+                        case 'arrowdown':
+                            this.changeVolume(-0.05);
+                            e.preventDefault();
+                            break;
+                        case 'c':
+                            this.cinemaMode = !this.cinemaMode;
+                            localStorage.setItem('cinemaMode', this.cinemaMode);
+                            break;
+                    }
+
+                    if (e.key >= '0' && e.key <= '9') {
+                        const percent = parseInt(e.key) * 10;
+                        const video = document.getElementById('main-video');
+                        video.currentTime = (percent / 100) * this.duration;
+                    }
+                });
+
+                this.$watch('volume', value => {
+                    document.getElementById('main-video').volume = value;
+                    localStorage.setItem('playerVolume', value);
+                });
+
+                this.$watch('playbackRate', value => {
+                    document.getElementById('main-video').playbackRate = value;
+                });
+
+                this.$watch('duration', () => {
+                    this.initChapterSegments();
+                });
+            },
+
+            initChapterSegments() {
+                if (this.chapters.length > 0 && this.duration > 0) {
+                    this.chapterSegments = this.chapters.map((ch, i) => {
+                        const start = ch.start_time || ch.start_seconds || 0;
+                        const nextStart = this.chapters[i + 1] ? (this.chapters[i + 1].start_time || this.chapters[i + 1].start_seconds || 0) : this.duration;
+                        const chapterDuration = Math.max(0, nextStart - start);
+                        return {
+                            ...ch,
+                            title: ch.title || `Chapter ${i + 1}`,
+                            start_time: start,
+                            duration: chapterDuration,
+                            percentWidth: (chapterDuration / this.duration) * 100
+                        };
+                    });
+                    this.updateCurrentChapter();
+                }
+            },
+
+            updateCurrentChapter() {
+                if (this.chapterSegments.length === 0) return;
+                const time = this.currentTime;
+                let found = null;
+                for (let i = 0; i < this.chapterSegments.length; i++) {
+                    const ch = this.chapterSegments[i];
+                    if (time >= ch.start_time && time < ch.start_time + ch.duration) {
+                        found = ch;
+                        break;
+                    }
+                }
+                this.currentChapter = found || this.chapterSegments[0];
+            },
+
+            changeVolume(delta) {
+                this.volume = Math.max(0, Math.min(1, parseFloat(this.volume) + delta));
+                this.showVolumeSliderBriefly();
+            },
+
+            showVolumeSliderBriefly() {
+                this.volumeSliderVisible = true;
+                clearTimeout(this.volumeTimer);
+                this.volumeTimer = setTimeout(() => {
+                    if (!this.volumeLocked) this.volumeSliderVisible = false;
+                }, 2000);
+            },
+
+            togglePlay() {
+                const video = document.getElementById('main-video');
+                if (video.paused) {
+                    video.play();
+                    this.playing = true;
+                } else {
+                    video.pause();
+                    this.playing = false;
+                }
+                this.triggerOverlay();
+            },
+
+            triggerOverlay() {
+                this.showOverlayIcon = true;
+                setTimeout(() => this.showOverlayIcon = false, 500);
+            },
+
+            updateProgress() {
+                const video = document.getElementById('main-video');
+                this.isSeeking = video.seeking;
+                
+                if (this.isDragging || this.isSeeking) return;
+                
+                this.currentTime = video.currentTime;
+                this.progress = (this.currentTime / (this.duration || 1)) * 100;
+                
+                if (this.chapterSegments.length > 0) {
+                    this.updateCurrentChapter();
+                }
+            },
+
+            calculateChapterProgress(chapter) {
+                // Use reactive currentTime to ensure UI updates
+                const time = this.currentTime;
+                if (time < chapter.start_time) return 0;
+                if (time > (chapter.start_time + chapter.duration)) return 100;
+                return ((time - chapter.start_time) / (chapter.duration || 1)) * 100;
+            },
+
+            handleHoverProgress(e) {
+                // Safety: if dragging is true but no mouse button is pressed, reset it
+                if (this.isDragging && e.buttons === 0) {
+                    this.isDragging = false;
+                }
+
+                const rect = this.$refs.progressBar.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                this.hoverProgress = Math.max(0, Math.min((x / rect.width) * 100, 100));
+                this.hoverTime = (this.hoverProgress / 100) * this.duration;
+            },
+
+            startSeeking(e) {
+                if (!this.duration) return;
+                const rect = this.$refs.progressBar.getBoundingClientRect();
+                const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+                const video = document.getElementById('main-video');
+                const targetTime = (x / rect.width) * this.duration;
+                
+                this.currentTime = targetTime;
+                this.progress = (x / rect.width) * 100;
+                
+                // Immediately update video time
+                video.currentTime = targetTime;
+            },
+
+            seek(seconds) {
+                if (!this.duration) return;
+                const video = document.getElementById('main-video');
+                const targetTime = Math.max(0, Math.min(this.duration, video.currentTime + seconds));
+                
+                this.currentTime = targetTime;
+                this.progress = (this.currentTime / this.duration) * 100;
+                video.currentTime = targetTime;
+            },
+
+            toggleMute() {
+                this.muted = !this.muted;
+                document.getElementById('main-video').muted = this.muted;
+                this.showVolumeSliderBriefly();
+            },
+
+            toggleFullscreen() {
+                const root = document.getElementById('vt-player-root');
+                if (!document.fullscreenElement) {
+                    root.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            },
+
+            showControls() {
+                this.controlsVisible = true;
+                clearTimeout(this.controlsTimeout);
+                if (this.playing) {
+                    this.controlsTimeout = setTimeout(() => this.controlsVisible = false, 3000);
+                }
+            },
+
+            hideControls() {
+                if (this.playing) {
+                    this.controlsVisible = false;
+                }
+            },
+
+            formatTime(seconds) {
+                if (isNaN(seconds)) return '0:00';
+                const h = Math.floor(seconds / 3600);
+                const m = Math.floor((seconds % 3600) / 60);
+                const s = Math.floor(seconds % 60);
+                if (h > 0) {
+                    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                }
+                return `${m}:${s.toString().padStart(2, '0')}`;
+            },
+
+            playNext() {
+                if (this.nextVideoUrl) {
+                    window.location.href = this.nextVideoUrl;
+                }
+            },
+
+            handleEnded() {
+                this.playing = false;
+                if (this.nextVideoUrl) {
+                    this.playNext();
+                }
+            }
+        };
+    }
+</script>

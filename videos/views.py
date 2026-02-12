@@ -1,7 +1,9 @@
-from django.shortcuts import render, redirect
+import os
+import re
+from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import ListView, DetailView, FormView
 from django.views import View
-from django.http import HttpResponse
+from django.http import HttpResponse, StreamingHttpResponse
 from django.urls import reverse_lazy
 from .selectors import (
     video_list, video_timeline, video_detail, channel_detail, 
@@ -11,7 +13,7 @@ from .services import (
     video_increment_views, sync_video_from_url, sync_playlist_from_url, 
     video_add_to_history, clear_watch_history, delete_history_item
 )
-from .models import WatchHistory, Channel, Playlist
+from .models import Video, WatchHistory, Channel, Playlist
 
 class VideoListView(ListView):
     template_name = 'videos/video_list.html'
@@ -161,3 +163,52 @@ class DeleteHistoryItemView(View):
     def delete(self, request, history_id):
         delete_history_item(history_id=history_id)
         return HttpResponse("")
+
+class VideoFileStreamView(View):
+    def get(self, request, video_id):
+        video = get_object_or_404(Video, id=video_id)
+        path = video.video_file.path
+        
+        range_header = request.META.get('HTTP_RANGE', '').strip()
+        range_match = re.match(r'bytes=(\d+)-(\d*)', range_header)
+        size = os.path.getsize(path)
+        content_type = 'video/mp4'
+
+        if range_match:
+            first_byte, last_byte = range_match.groups()
+            first_byte = int(first_byte) if first_byte else 0
+            last_byte = int(last_byte) if last_byte else size - 1
+            if last_byte >= size:
+                last_byte = size - 1
+            length = last_byte - first_byte + 1
+            
+            def file_iterator(file_path, offset, chunk_size=8192):
+                with open(file_path, 'rb') as f:
+                    f.seek(offset)
+                    remaining = length
+                    while remaining > 0:
+                        to_read = min(chunk_size, remaining)
+                        data = f.read(to_read)
+                        if not data:
+                            break
+                        yield data
+                        remaining -= len(data)
+
+            response = StreamingHttpResponse(file_iterator(path, first_byte), status=206, content_type=content_type)
+            response['Content-Range'] = f'bytes {first_byte}-{last_byte}/{size}'
+            response['Accept-Ranges'] = 'bytes'
+            response['Content-Length'] = str(length)
+        else:
+            def full_file_iterator(file_path, chunk_size=8192):
+                with open(file_path, 'rb') as f:
+                    while True:
+                        data = f.read(chunk_size)
+                        if not data:
+                            break
+                        yield data
+
+            response = StreamingHttpResponse(full_file_iterator(path), content_type=content_type)
+            response['Content-Length'] = str(size)
+            response['Accept-Ranges'] = 'bytes'
+            
+        return response
