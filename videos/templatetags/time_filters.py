@@ -1,5 +1,6 @@
 from django import template
 from django.utils.safestring import mark_safe
+import json
 import re
 
 register = template.Library()
@@ -87,3 +88,19 @@ def parse_description(text):
     result = re.sub(hashtag_pattern, replace_hashtag, result)
 
     return mark_safe(result)
+
+
+@register.filter
+def chapters_to_json(chapters):
+    if not chapters:
+        return "[]"
+    data = []
+    for chapter in chapters:
+        data.append(
+            {
+                "title": chapter.title,
+                "start_time": chapter.start_time,
+                "duration": chapter.duration,
+            }
+        )
+    return json.dumps(data)

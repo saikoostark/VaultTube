@@ -1,5 +1,10 @@
 from django.contrib import admin
-from .models import Channel, Video, Playlist, PlaylistVideo
+from .models import Channel, Video, Playlist, PlaylistVideo, Chapter
+
+
+class ChapterInline(admin.TabularInline):
+    model = Chapter
+    extra = 1
 
 
 @admin.register(Channel)
@@ -14,6 +19,7 @@ class VideoAdmin(admin.ModelAdmin):
     list_filter = ("channel",)
     search_fields = ("title", "description", "id")
     autocomplete_fields = ("channel",)
+    inlines = [ChapterInline]
 
 
 class PlaylistVideoInline(admin.TabularInline):

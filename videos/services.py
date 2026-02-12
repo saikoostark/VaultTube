@@ -12,6 +12,7 @@ from .models import (
     Playlist as VideoPlaylist,
     WatchHistory,
     PlaylistVideo,
+    Chapter,
 )
 
 
@@ -85,21 +86,6 @@ def sync_video_from_url(
     if published_at and timezone.is_naive(published_at):
         published_at = timezone.make_aware(published_at)
 
-    # Extract chapters if available
-    chapters_data = []
-    try:
-        if yt.chapters:
-            for chapter in yt.chapters:
-                chapters_data.append(
-                    {
-                        "title": chapter.title,
-                        "start_time": chapter.start_seconds,
-                        "duration": chapter.duration,
-                    }
-                )
-    except Exception:
-        pass
-
     video = Video(
         id=video_id,
         channel=channel,
@@ -107,7 +93,6 @@ def sync_video_from_url(
         description=yt.description,
         duration=timedelta(seconds=yt.length),
         published_at=published_at,
-        chapters=chapters_data,
     )
 
     # Download thumbnail
@@ -187,6 +172,21 @@ def sync_video_from_url(
             video.video_file.save(f"{video_id}.mp4", ContentFile(f.read()), save=False)
 
     video.save()
+
+    # Create chapters
+    try:
+        if yt.chapters:
+            for index, chapter in enumerate(yt.chapters):
+                Chapter.objects.create(
+                    video=video,
+                    title=chapter.title,
+                    start_time=chapter.start_seconds,
+                    duration=chapter.duration,
+                    position=index,
+                )
+    except Exception:
+        pass
+
     return video
 
 

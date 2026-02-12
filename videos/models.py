@@ -33,7 +33,6 @@ class Video(models.Model):
     video_file = models.FileField(upload_to="videos/files/")
     duration = models.DurationField(null=True, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
-    chapters = models.JSONField(default=list, blank=True)
 
     def __str__(self):
         return self.title
@@ -41,6 +40,23 @@ class Video(models.Model):
     class Meta:
         indexes = [
             models.Index(fields=["title"]),
+        ]
+
+
+class Chapter(models.Model):
+    video = models.ForeignKey(Video, on_delete=models.CASCADE, related_name="chapters")
+    title = models.CharField(max_length=255)
+    start_time = models.PositiveIntegerField(help_text=_("Start time in seconds"))
+    duration = models.PositiveIntegerField(help_text=_("Duration in seconds"))
+    position = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.video.title} - {self.title}"
+
+    class Meta:
+        ordering = ["position", "start_time"]
+        indexes = [
+            models.Index(fields=["video", "position"]),
         ]
 
 

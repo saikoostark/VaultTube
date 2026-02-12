@@ -1,3 +1,4 @@
+{% load time_filters %}
 <div id="player-glow-wrapper" class="relative overflow-hidden">
     <div id="player-glow" 
          class="absolute top-0 left-0 right-0 h-full opacity-0 transition-opacity duration-700 pointer-events-none blur-xl scale-110"
@@ -8,7 +9,7 @@
          class="relative group w-full bg-black overflow-hidden select-none transition-all duration-300 player-wrapper"
          :class="cinemaMode ? 'rounded-none' : 'rounded-xl'"
          x-data="vaultTubePlayer({
-            chapters: {{ video.chapters|safe }},
+            chapters: {{ video.chapters.all|chapters_to_json }},
             nextVideoUrl: '{% if next_video %}{% url 'videos:video_detail' next_video.id %}?list={{ playlist.id }}{% endif %}',
             thumbnailUrl: '{% if video.thumbnail %}{{ video.thumbnail.url }}{% endif %}'
          })"
