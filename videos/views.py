@@ -297,17 +297,19 @@ class CreateNoteView(View):
         timestamp = request.POST.get("timestamp")
 
         if content:
-            note = Note.objects.create(
+            Note.objects.create(
                 video=video,
                 content=content,
                 timestamp=int(timestamp) if timestamp else None,
             )
 
-        return render(
+        response = render(
             request,
             "videos/includes/_notes_list.html",
             {"video": video, "notes": video.notes.all()},
         )
+        response["HX-Trigger"] = "noteCreated"
+        return response
 
 
 class UpdateNoteView(View):

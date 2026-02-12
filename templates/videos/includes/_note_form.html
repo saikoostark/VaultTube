@@ -1,20 +1,28 @@
 {% load time_filters %}
 <div id="note-form-container" 
      hx-get="{% url 'videos:note_form' video.id %}"
-     hx-trigger="noteUpdated from:body">
-    <form 
+     hx-trigger="noteUpdated from:body, noteCreated from:body"
+     x-data="{
+         content: '{{ note.content|default:""|escapejs }}',
+         submitting: false,
+         get canSubmit() { return this.content.trim().length > 0 && !this.submitting; }
+     }">
+     <form 
         {% if note %}
             hx-post="{% url 'videos:note_update' note.id %}"
         {% else %}
             hx-post="{% url 'videos:note_create' video.id %}"
         {% endif %}
         hx-target="#notes-container"
+        @htmx:before-request="submitting = true"
+        @htmx:after-request="submitting = false; if(!$event.detail.isError) { content = ''; document.getElementById('timestamp-display').textContent = 'Capture current time'; document.getElementById('timestamp-input').value = ''; }"
         class="flex flex-col gap-3">
         
         <textarea 
             name="content" 
             rows="3"
             placeholder="Write your note... (timestamps like 1:30 become clickable links)"
+            x-model="content"
             class="w-full bg-[#272727] border border-[#303030] rounded-lg p-3 text-sm resize-none focus:border-blue-500 outline-none">{{ note.content|default:"" }}</textarea>
         
         <div class="flex items-center justify-between gap-2">
@@ -39,8 +47,15 @@
                 {% endif %}
                 <button 
                     type="submit"
-                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium">
-                    {% if note %}Update{% else %}Add Note{% endif %}
+                    :disabled="!canSubmit"
+                    :class="canSubmit ? 'bg-blue-600 hover:bg-blue-700' : 'bg-[#3f3f3f] cursor-not-allowed'"
+                    class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">
+                    <template x-if="submitting">
+                        <span>Saving...</span>
+                    </template>
+                    <template x-if="!submitting">
+                        <span>{% if note %}Update{% else %}Add Note{% endif %}</span>
+                    </template>
                 </button>
             </div>
         </div>
