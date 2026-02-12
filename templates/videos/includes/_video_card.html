@@ -1,3 +1,4 @@
+{% load time_filters %}
 <div class="flex flex-col gap-3 group">
     <a href="{% url 'videos:video_detail' video.id %}" class="relative aspect-video rounded-xl overflow-hidden bg-[#272727]">
         {% if video.thumbnail %}
@@ -6,7 +7,7 @@
             <div class="w-full h-full flex items-center justify-center text-[#aaaaaa]">No Thumbnail</div>
         {% endif %}
         <div class="absolute bottom-2 right-2 bg-black/80 text-white text-xs font-medium px-1.5 py-0.5 rounded">
-            {% if video.duration %}{{ video.duration }}{% else %}0:00{% endif %}
+            {{ video.duration|format_duration }}
         </div>
     </a>
     

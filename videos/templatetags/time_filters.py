@@ -25,6 +25,28 @@ def format_time(seconds):
 
 
 @register.filter
+def format_duration(duration):
+    if not duration:
+        return "0:00"
+
+    try:
+        total_seconds = int(duration.total_seconds())
+    except (ValueError, TypeError, AttributeError):
+        return "0:00"
+
+    if total_seconds < 0:
+        return "0:00"
+
+    hours = total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
+    secs = total_seconds % 60
+
+    if hours > 0:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes}:{secs:02d}"
+
+
+@register.filter
 def parse_description(text):
     if not text:
         return ""

@@ -1,10 +1,11 @@
+{% load time_filters %}
 <div id="history-item-{{ history.id }}" class="flex gap-4 group relative">
     <a href="{% url 'videos:video_detail' history.video.id %}" class="relative w-52 sm:w-72 aspect-video rounded-xl overflow-hidden flex-shrink-0 bg-[#272727]">
         {% if history.video.thumbnail %}
             <img src="{{ history.video.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
         {% endif %}
         <div class="absolute bottom-2 right-2 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-            {% if history.video.duration %}{{ history.video.duration }}{% else %}0:00{% endif %}
+            {{ history.video.duration|format_duration }}
         </div>
     </a>
     
