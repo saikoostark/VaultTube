@@ -1,5 +1,6 @@
-from django.db.models import QuerySet, Q, Prefetch
-from .models import Video, Channel, Playlist
+from django.db.models import QuerySet, Q, Prefetch, Case, When, Value, IntegerField
+from .models import Video, Channel, Playlist, Note
+from .vector_store import search_similar
 
 
 def unified_search(*, query: str = None, content_type: str = None) -> dict:
@@ -7,29 +8,75 @@ def unified_search(*, query: str = None, content_type: str = None) -> dict:
         "videos": Video.objects.none(),
         "channels": Channel.objects.none(),
         "playlists": Playlist.objects.none(),
+        "notes": Note.objects.none(),
     }
 
     if not query:
         return results
 
+    vector_results = search_similar(query)
+
     if content_type == "all" or content_type is None or content_type == "videos":
-        results["videos"] = (
-            Video.objects.select_related("channel")
-            .filter(Q(title__icontains=query) | Q(channel__title__icontains=query))
-            .order_by("-published_at")
-        )
+        video_ids = vector_results["videos"]["ids"]
+        if video_ids:
+            preserved = Case(
+                *[When(id=vid, then=Value(idx)) for idx, vid in enumerate(video_ids)],
+                default=Value(len(video_ids)),
+                output_field=IntegerField(),
+            )
+            results["videos"] = (
+                Video.objects.select_related("channel")
+                .filter(id__in=video_ids)
+                .annotate(order=preserved)
+                .order_by("order")
+            )
 
     if content_type == "all" or content_type is None or content_type == "channels":
-        results["channels"] = Channel.objects.filter(
-            Q(title__icontains=query)
-        ).order_by("title")
+        channel_ids = vector_results["channels"]["ids"]
+        if channel_ids:
+            preserved = Case(
+                *[When(id=cid, then=Value(idx)) for idx, cid in enumerate(channel_ids)],
+                default=Value(len(channel_ids)),
+                output_field=IntegerField(),
+            )
+            results["channels"] = (
+                Channel.objects.filter(id__in=channel_ids)
+                .annotate(order=preserved)
+                .order_by("order")
+            )
 
     if content_type == "all" or content_type is None or content_type == "playlists":
-        results["playlists"] = (
-            Playlist.objects.filter(Q(title__icontains=query))
-            .prefetch_related("videos")
-            .order_by("title")
-        )
+        playlist_ids = vector_results["playlists"]["ids"]
+        if playlist_ids:
+            preserved = Case(
+                *[
+                    When(id=pid, then=Value(idx))
+                    for idx, pid in enumerate(playlist_ids)
+                ],
+                default=Value(len(playlist_ids)),
+                output_field=IntegerField(),
+            )
+            results["playlists"] = (
+                Playlist.objects.filter(id__in=playlist_ids)
+                .prefetch_related("videos")
+                .annotate(order=preserved)
+                .order_by("order")
+            )
+
+    if content_type == "all" or content_type is None or content_type == "notes":
+        note_ids = vector_results["notes"]["ids"]
+        if note_ids:
+            preserved = Case(
+                *[When(id=nid, then=Value(idx)) for idx, nid in enumerate(note_ids)],
+                default=Value(len(note_ids)),
+                output_field=IntegerField(),
+            )
+            results["notes"] = (
+                Note.objects.select_related("video")
+                .filter(id__in=note_ids)
+                .annotate(order=preserved)
+                .order_by("order")
+            )
 
     return results
 
