@@ -31,10 +31,10 @@
         </div>
     </div>
     
-    <div class="mt-4 bg-[#272727] rounded-xl p-3 text-sm hover:bg-[#3f3f3f] cursor-pointer transition-colors" x-data="{ expanded: false }">
+    <div class="mt-4 bg-[#272727] rounded-xl p-3 text-sm hover:bg-[#3f3f3f] cursor-pointer transition-colors" x-data="{ expanded: false }" @click="!expanded && (expanded = true)">
         <div class="font-bold mb-1">{{ video.views }} views • {{ video.published_at|date:"M d, Y" }}</div>
         <div :class="expanded ? '' : 'line-clamp-2'" class="whitespace-pre-line">{{ video.description }}</div>
-        <button @click.stop="expanded = !expanded" class="font-bold mt-2" x-text="expanded ? 'Show less' : '...more'"></button>
+        <span class="font-bold mt-2 inline-block" x-text="expanded ? 'Show less' : '...more'" @click.stop="expanded = false"></span>
     </div>
 
     {% if video.chapters %}
