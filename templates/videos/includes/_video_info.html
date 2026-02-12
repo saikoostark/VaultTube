@@ -1,4 +1,12 @@
 {% load time_filters %}
+<style>
+    .description-content a {
+        cursor: pointer;
+    }
+    .description-content a:hover {
+        text-decoration: underline;
+    }
+</style>
 <div class="mt-4">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#303030] pb-4">
         <div class="flex items-center gap-3">
@@ -33,7 +41,7 @@
     
     <div class="mt-4 bg-[#272727] rounded-xl p-3 text-sm hover:bg-[#3f3f3f] cursor-pointer transition-colors" x-data="{ expanded: false }" @click="!expanded && (expanded = true)">
         <div class="font-bold mb-1">{{ video.views }} views • {{ video.published_at|date:"M d, Y" }}</div>
-        <div :class="expanded ? '' : 'line-clamp-2'" class="whitespace-pre-line">{{ video.description }}</div>
+        <div :class="expanded ? '' : 'line-clamp-2'" class="whitespace-pre-line description-content" @click.stop>{{ video.description|parse_description }}</div>
         <span class="font-bold mt-2 inline-block" x-text="expanded ? 'Show less' : '...more'" @click.stop="expanded = false"></span>
     </div>
 
