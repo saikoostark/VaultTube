@@ -10,7 +10,7 @@
         overflow: hidden;
     }
 </style>
-<div class="playlist-wrapper bg-[#0f0f0f] border border-[#303030] rounded-xl overflow-hidden shadow-lg" :class="{ 'playlist-minimized': playlistMinimized }">
+<div class="playlist-wrapper bg-[#0f0f0f] border border-[#303030] rounded-xl overflow-hidden shadow-lg" :class="{ 'playlist-minimized': playlistMinimized }" x-init="$nextTick(() => { const el = document.getElementById('current-playlist-item'); if(el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); })">
     <div class="bg-[#272727] p-4 flex items-center justify-between cursor-pointer" @click="playlistMinimized = !playlistMinimized; localStorage.setItem('playlistMinimized', playlistMinimized)">
         <div class="flex flex-col">
             <h2 class="font-bold text-sm leading-tight">{{ playlist.title }}</h2>
@@ -21,6 +21,7 @@
     <div class="playlist-content overflow-y-auto">
         {% for p_video in playlist_videos %}
         <a href="{% url 'videos:video_detail' p_video.id %}?list={{ playlist.id }}" 
+           id="{% if p_video.id == video.id %}current-playlist-item{% endif %}"
            class="flex gap-2 p-2 hover:bg-[#272727] transition-colors {% if p_video.id == video.id %}bg-[#272727] border-l-2 border-[#3ea6ff]{% endif %}">
             <div class="w-6 flex-shrink-0 flex items-center justify-center text-[11px] text-[#aaaaaa]">
                 {% if p_video.id == video.id %}
