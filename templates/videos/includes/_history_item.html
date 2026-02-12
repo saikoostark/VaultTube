@@ -44,6 +44,6 @@
          hx-trigger="revealed"
          hx-swap="afterend"
          hx-indicator="#spinner"
-         class="hidden">
-    </div>
+         hx-on::after-request="this.remove()"
+         class="h-px"></div>
 {% endif %}
