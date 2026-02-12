@@ -43,7 +43,9 @@
 <div x-data="{ 
     cinemaMode: localStorage.getItem('cinemaMode') === 'true',
     playlistMinimized: localStorage.getItem('playlistMinimized') === 'true'
-}" x-cloak>
+}" 
+@cinema-mode-change.window="cinemaMode = $event.detail.enabled"
+x-cloak>
     
     <!-- Unified Layout Wrapper -->
     <div class="flex flex-col w-full">

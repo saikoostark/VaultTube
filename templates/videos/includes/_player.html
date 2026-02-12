@@ -5,7 +5,8 @@
     </div>
     
     <div id="vt-player-root" 
-         class="relative group w-full aspect-video bg-black overflow-hidden select-none rounded-xl"
+         class="relative group w-full aspect-video bg-black overflow-hidden select-none transition-all duration-300"
+         :class="cinemaMode ? 'rounded-none' : 'rounded-xl'"
          x-data="vaultTubePlayer({
             chapters: {{ video.chapters|safe }},
             nextVideoUrl: '{% if next_video %}{% url 'videos:video_detail' next_video.id %}?list={{ playlist.id }}{% endif %}',
@@ -227,7 +228,7 @@
                     </div>
 
                     <!-- Theater Mode -->
-                    <button @click="cinemaMode = !cinemaMode; localStorage.setItem('cinemaMode', cinemaMode)" class="yt-btn" title="Theater mode">
+                    <button @click="toggleCinemaMode()" class="yt-btn" title="Theater mode">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6H5c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H5V8h14v8z"/></svg>
                     </button>
 
@@ -276,6 +277,7 @@
             glowColorLeft: 'rgba(255,0,0,0.3)',
             glowColorRight: 'rgba(255,0,0,0.1)',
             glowOpacity: 0,
+            cinemaMode: localStorage.getItem('cinemaMode') === 'true',
 
             initPlayer() {
                 const video = document.getElementById('main-video');
@@ -329,8 +331,7 @@
                             e.preventDefault();
                             break;
                         case 'c':
-                            this.cinemaMode = !this.cinemaMode;
-                            localStorage.setItem('cinemaMode', this.cinemaMode);
+                            this.toggleCinemaMode();
                             break;
                     }
 
@@ -356,6 +357,10 @@
 
                 this.$watch('playing', (isPlaying) => {
                     this.glowOpacity = isPlaying ? 0.6 : 0;
+                });
+
+                this.$watch('cinemaMode', (val) => {
+                    localStorage.setItem('cinemaMode', val);
                 });
             },
 
@@ -536,6 +541,11 @@
                 } else {
                     document.exitFullscreen();
                 }
+            },
+
+            toggleCinemaMode() {
+                this.cinemaMode = !this.cinemaMode;
+                this.$dispatch('cinema-mode-change', { enabled: this.cinemaMode });
             },
 
             showControls() {
