@@ -12,3 +12,4 @@ saikoo.txt
 db.sqlite3
 media/*
 **/migrations/*
+chroma_db/*.sqlite3
