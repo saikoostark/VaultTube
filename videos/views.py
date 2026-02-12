@@ -141,7 +141,7 @@ class ChannelDetailView(DetailView):
 
 
 class ChannelVideosView(ListView):
-    template_name = "videos/includes/_video_card_list.html"
+    template_name = "videos/includes/_channel_video_card_list.html"
     context_object_name = "video_list"
     paginate_by = 12
 
