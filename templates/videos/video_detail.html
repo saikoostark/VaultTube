@@ -19,6 +19,11 @@
     .cinema-player-bg {
         background: #000;
     }
+    
+    .cinema-player-bg #vt-player-root {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
 
     .player-wrapper {
         width: 100%;
@@ -50,10 +55,10 @@ x-cloak>
         
         <!-- Player Row -->
         <div :class="cinemaMode ? 'cinema-player-bg' : 'mt-4'">
-            <div class="flex w-full gap-6" :class="cinemaMode ? '' : 'video-content-wrapper lg:flex-row flex-col'">
+            <div class="flex w-full gap-6" :class="cinemaMode ? 'justify-center' : 'video-content-wrapper lg:flex-row flex-col'">
                 
                 <!-- Main Player Column -->
-                <div class="flex-1 min-w-0 pb-16">
+                <div class="flex-1 min-w-0" :class="cinemaMode ? '' : 'pb-16'">
                     {% include 'videos/includes/_player.html' %}
                     
                     <!-- Info Section (Visible here only in NORMAL mode) -->
