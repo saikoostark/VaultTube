@@ -53,7 +53,7 @@ x-cloak>
             <div class="flex w-full gap-6" :class="cinemaMode ? '' : 'video-content-wrapper lg:flex-row flex-col'">
                 
                 <!-- Main Player Column -->
-                <div class="flex-1 min-w-0">
+                <div class="flex-1 min-w-0 pb-16">
                     {% include 'videos/includes/_player.html' %}
                     
                     <!-- Info Section (Visible here only in NORMAL mode) -->
@@ -70,7 +70,7 @@ x-cloak>
         </div>
 
         <!-- Cinema Mode Secondary Content Row (Info and Sidebar below player) -->
-        <div x-show="cinemaMode" class="video-content-wrapper pb-10 mt-4">
+        <div x-show="cinemaMode" class="video-content-wrapper pb-20 mt-4">
             <div class="flex flex-col lg:flex-row gap-6">
                 <div class="flex-1 min-w-0">
                     {% include 'videos/includes/_video_info.html' %}
@@ -82,6 +82,8 @@ x-cloak>
         </div>
 
     </div>
+    
+    <div class="h-20"></div>
 </div>
 {% endblock %}
 

@@ -21,7 +21,7 @@ from .services import (
     clear_watch_history,
     delete_history_item,
 )
-from .models import Video, WatchHistory, Channel, Playlist
+from .models import Video, WatchHistory, Channel, Playlist, Note
 
 
 class VideoListView(ListView):
@@ -253,3 +253,71 @@ class VideoFileStreamView(View):
             response["Accept-Ranges"] = "bytes"
 
         return response
+
+
+class CreateNoteView(View):
+    def post(self, request, video_id):
+        video = get_object_or_404(Video, id=video_id)
+        content = request.POST.get("content", "").strip()
+        timestamp = request.POST.get("timestamp")
+
+        if content:
+            note = Note.objects.create(
+                video=video,
+                content=content,
+                timestamp=int(timestamp) if timestamp else None,
+            )
+
+        return render(
+            request,
+            "videos/includes/_notes_list.html",
+            {"video": video, "notes": video.notes.all()},
+        )
+
+
+class UpdateNoteView(View):
+    def post(self, request, note_id):
+        note = get_object_or_404(Note, id=note_id)
+        content = request.POST.get("content", "").strip()
+        timestamp = request.POST.get("timestamp")
+
+        if content:
+            note.content = content
+            note.timestamp = int(timestamp) if timestamp else None
+            note.save()
+
+        response = render(
+            request,
+            "videos/includes/_notes_list.html",
+            {"video": note.video, "notes": note.video.notes.all()},
+        )
+        response["HX-Trigger"] = "noteUpdated"
+        return response
+
+
+class DeleteNoteView(View):
+    def delete(self, request, note_id):
+        note = get_object_or_404(Note, id=note_id)
+        video = note.video
+        note.delete()
+
+        return render(
+            request,
+            "videos/includes/_notes_list.html",
+            {"video": video, "notes": video.notes.all()},
+        )
+
+
+class NoteFormView(View):
+    def get(self, request, video_id):
+        video = get_object_or_404(Video, id=video_id)
+        note_id = request.GET.get("note_id")
+
+        if note_id:
+            note = get_object_or_404(Note, id=note_id)
+        else:
+            note = None
+
+        return render(
+            request, "videos/includes/_note_form.html", {"video": video, "note": note}
+        )

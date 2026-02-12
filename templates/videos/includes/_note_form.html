@@ -1,0 +1,68 @@
+{% load time_filters %}
+<div id="note-form-container" 
+     hx-get="{% url 'videos:note_form' video.id %}"
+     hx-trigger="noteUpdated from:body">
+    <form 
+        {% if note %}
+            hx-post="{% url 'videos:note_update' note.id %}"
+        {% else %}
+            hx-post="{% url 'videos:note_create' video.id %}"
+        {% endif %}
+        hx-target="#notes-container"
+        class="flex flex-col gap-3">
+        
+        <textarea 
+            name="content" 
+            rows="3"
+            placeholder="Write your note... (timestamps like 1:30 become clickable links)"
+            class="w-full bg-[#272727] border border-[#303030] rounded-lg p-3 text-sm resize-none focus:border-blue-500 outline-none">{{ note.content|default:"" }}</textarea>
+        
+        <div class="flex items-center justify-between gap-2">
+            <button 
+                type="button"
+                id="capture-timestamp-btn"
+                class="text-xs text-[#aaaaaa] hover:text-white flex items-center gap-1 px-2 py-1 rounded hover:bg-[#272727]">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="timestamp-display">{% if note.timestamp %}{{ note.timestamp|format_time }}{% else %}Capture current time{% endif %}</span>
+            </button>
+            <input type="hidden" name="timestamp" id="timestamp-input" value="{% if note.timestamp %}{{ note.timestamp }}{% endif %}">
+            
+            <div class="flex gap-2">
+                {% if note %}
+                <button 
+                    type="button"
+                    hx-get="{% url 'videos:note_form' video.id %}"
+                    hx-target="#note-form-container"
+                    class="px-3 py-1.5 text-sm text-[#aaaaaa] hover:text-white">
+                    Cancel
+                </button>
+                {% endif %}
+                <button 
+                    type="submit"
+                    class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium">
+                    {% if note %}Update{% else %}Add Note{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+    
+    <script>
+        document.getElementById('capture-timestamp-btn')?.addEventListener('click', function() {
+            const video = document.getElementById('main-video');
+            if (video) {
+                const time = Math.floor(video.currentTime);
+                const hours = Math.floor(time / 3600);
+                const minutes = Math.floor((time % 3600) / 60);
+                const seconds = time % 60;
+                let display;
+                if (hours > 0) {
+                    display = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                } else {
+                    display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                }
+                document.getElementById('timestamp-display').textContent = display;
+                document.getElementById('timestamp-input').value = time;
+            }
+        });
+    </script>
+</div>

@@ -24,7 +24,11 @@ def video_timeline() -> QuerySet[Video]:
 
 
 def video_detail(*, video_id: str) -> Video:
-    return Video.objects.select_related("channel").get(id=video_id)
+    return (
+        Video.objects.select_related("channel")
+        .prefetch_related("chapters", "notes")
+        .get(id=video_id)
+    )
 
 
 def channel_detail(*, channel_id: str) -> Channel:

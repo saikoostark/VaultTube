@@ -60,6 +60,25 @@ class Chapter(models.Model):
         ]
 
 
+class Note(models.Model):
+    video = models.ForeignKey(Video, on_delete=models.CASCADE, related_name="notes")
+    content = models.TextField()
+    timestamp = models.PositiveIntegerField(
+        null=True, blank=True, help_text=_("Timestamp in seconds (optional)")
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Note for {self.video.title}"
+
+    class Meta:
+        ordering = ["timestamp", "-created_at"]
+        indexes = [
+            models.Index(fields=["video", "timestamp"]),
+        ]
+
+
 class Playlist(models.Model):
     id = models.CharField(
         primary_key=True, max_length=34, help_text=_("YouTube-like Playlist ID")
