@@ -47,26 +47,13 @@
 
 <div class="related-section mt-6">
     <h2 class="font-bold mb-4">Related Videos</h2>
-    <div class="flex flex-col gap-3">
-        {% for r_video in related_videos %}
-        <a href="{% url 'videos:video_detail' r_video.id %}" class="flex gap-2 group">
-            <div class="relative w-40 aspect-video rounded overflow-hidden flex-shrink-0 bg-[#3f3f3f]">
-                {% if r_video.thumbnail %}
-                    <img src="{{ r_video.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy">
-                {% endif %}
-                {% if r_video.duration %}
-                    <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] px-1 rounded">
-                        {{ r_video.duration|time:"i:s" }}
-                    </span>
-                {% endif %}
-            </div>
-            <div class="min-w-0 flex-1">
-                <h3 class="font-semibold text-sm line-clamp-2 leading-tight group-hover:text-[#3ea6ff] transition-colors">{{ r_video.title }}</h3>
-                <div class="text-[11px] text-[#aaaaaa] truncate mt-1">{{ r_video.channel.title }}</div>
-            </div>
-        </a>
-        {% empty %}
-        <div class="text-[#aaaaaa] text-sm">No related videos available yet.</div>
-        {% endfor %}
+    <div 
+        id="related-videos-container"
+        hx-get="{% url 'videos:video_related' video.id %}"
+        hx-trigger="load"
+        class="flex flex-col gap-3">
+        <div class="flex justify-center py-8">
+            <div class="w-6 h-6 border-4 border-t-blue-500 border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin"></div>
+        </div>
     </div>
 </div>

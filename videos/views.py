@@ -118,8 +118,18 @@ class VideoDetailView(DetailView):
             except Playlist.DoesNotExist:
                 pass
 
-        context["related_videos"] = related_videos(video=self.object, limit=15)
         return context
+
+
+class RelatedVideosView(View):
+    def get(self, request, video_id):
+        video = get_object_or_404(Video, id=video_id)
+        videos = related_videos(video=video, limit=15)
+        return render(
+            request,
+            "videos/includes/_related_videos.html",
+            {"related_videos": videos},
+        )
 
 
 class ChannelDetailView(DetailView):
