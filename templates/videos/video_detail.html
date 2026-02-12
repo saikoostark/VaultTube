@@ -4,34 +4,32 @@
 
 {% block extra_head %}
 <style>
-    /* Prevent layout shift during Alpine initialization */
     [x-cloak] { display: none !important; }
     
-    /* Standard YouTube spacing */
-    .video-container-normal {
-        max-width: 1500px; /* Reduced from 1700px for better "Normal" feel */
-        margin: 0 auto;
-        padding: 0 1rem;
+    .video-content-wrapper {
+        padding: 0 1.5rem;
     }
     
     @media (min-width: 1024px) {
-        .video-container-normal {
+        .video-content-wrapper {
             padding: 0 24px;
         }
     }
 
-    /* Player background in cinema mode */
-    .cinema-bg {
+    .cinema-player-bg {
         background: #000;
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        padding: 0;
     }
 
-    /* Transition for layout changes */
-    .layout-transition {
-        transition: all 0.3s ease-in-out;
+    .player-wrapper {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 400px;
+    }
+
+    .player-wrapper video {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
     }
 </style>
 {% endblock %}
@@ -51,11 +49,11 @@ x-cloak>
     <div class="flex flex-col w-full">
         
         <!-- Player Row -->
-        <div :class="cinemaMode ? 'cinema-bg mb-6' : 'video-container-normal mt-4'">
-            <div class="flex w-full gap-6" :class="cinemaMode ? '' : 'lg:flex-row flex-col'">
+        <div :class="cinemaMode ? 'cinema-player-bg' : 'mt-4'">
+            <div class="flex w-full gap-6" :class="cinemaMode ? '' : 'video-content-wrapper lg:flex-row flex-col'">
                 
                 <!-- Main Player Column -->
-                <div class="flex-1 min-w-0" :class="cinemaMode ? 'max-w-[1280px]' : ''">
+                <div class="flex-1 min-w-0">
                     {% include 'videos/includes/_player.html' %}
                     
                     <!-- Info Section (Visible here only in NORMAL mode) -->
@@ -72,7 +70,7 @@ x-cloak>
         </div>
 
         <!-- Cinema Mode Secondary Content Row (Info and Sidebar below player) -->
-        <div x-show="cinemaMode" class="video-container-normal pb-10">
+        <div x-show="cinemaMode" class="video-content-wrapper pb-10 mt-4">
             <div class="flex flex-col lg:flex-row gap-6">
                 <div class="flex-1 min-w-0">
                     {% include 'videos/includes/_video_info.html' %}

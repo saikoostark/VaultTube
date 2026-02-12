@@ -5,7 +5,7 @@
     </div>
     
     <div id="vt-player-root" 
-         class="relative group w-full aspect-video bg-black overflow-hidden select-none transition-all duration-300"
+         class="relative group w-full bg-black overflow-hidden select-none transition-all duration-300 player-wrapper"
          :class="cinemaMode ? 'rounded-none' : 'rounded-xl'"
          x-data="vaultTubePlayer({
             chapters: {{ video.chapters|safe }},
@@ -69,7 +69,7 @@
 
         <!-- Video Element -->
         <video id="main-video" 
-               class="w-full h-full cursor-pointer"
+               class="w-full h-full object-contain cursor-pointer"
                @click="togglePlay()"
                @dblclick="toggleFullscreen()"
                @timeupdate="updateProgress()"
