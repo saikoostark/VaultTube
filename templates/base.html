@@ -11,6 +11,33 @@
     <style>
         [x-cloak] { display: none !important; }
         .htmx-indicator { display: none !important; }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0f0f0f;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #303030;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f3f;
+        }
+        
+        ::-webkit-scrollbar-corner {
+            background: #0f0f0f;
+        }
+        
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #303030 #0f0f0f;
+        }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
