@@ -1,8 +1,12 @@
 {% load time_filters %}
 <div id="player-glow-wrapper" class="relative overflow-hidden">
     <div id="player-glow" 
-         class="absolute top-0 left-0 right-0 h-full opacity-0 transition-opacity duration-700 pointer-events-none blur-xl scale-110"
+         class="absolute top-0 left-0 right-0 h-full opacity-0 transition-opacity duration-700 pointer-events-none blur-[80px] scale-150"
          :style="`background: linear-gradient(to right, ${glowColorLeft}, ${glowColorRight}); opacity: ${glowOpacity};`">
+    </div>
+    <div id="player-glow-inner" 
+         class="absolute top-0 left-0 right-0 h-full opacity-0 transition-opacity duration-700 pointer-events-none blur-[40px] scale-110"
+         :style="`background: linear-gradient(to right, ${glowColorLeft}, ${glowColorRight}); opacity: ${glowOpacityInner};`">
     </div>
     
     <div id="vt-player-root" 
@@ -278,6 +282,7 @@
             glowColorLeft: 'rgba(255,0,0,0.3)',
             glowColorRight: 'rgba(255,0,0,0.1)',
             glowOpacity: 0,
+            glowOpacityInner: 0,
             cinemaMode: localStorage.getItem('cinemaMode') === 'true',
 
             initPlayer() {
@@ -357,7 +362,8 @@
                 });
 
                 this.$watch('playing', (isPlaying) => {
-                    this.glowOpacity = isPlaying ? 0.6 : 0;
+                    this.glowOpacity = isPlaying ? 1 : 0;
+                    this.glowOpacityInner = isPlaying ? 0.6 : 0;
                 });
 
                 this.$watch('cinemaMode', (val) => {
@@ -383,8 +389,8 @@
                     const leftColor = this.rgbToHex(leftData[0], leftData[1], leftData[2]);
                     const rightColor = this.rgbToHex(rightData[0], rightData[1], rightData[2]);
                     
-                    this.glowColorLeft = `rgba(${leftData[0]},${leftData[1]},${leftData[2]},0.5)`;
-                    this.glowColorRight = `rgba(${rightData[0]},${rightData[1]},${rightData[2]},0.3)`;
+                    this.glowColorLeft = `rgba(${leftData[0]},${leftData[1]},${leftData[2]},0.9)`;
+                    this.glowColorRight = `rgba(${rightData[0]},${rightData[1]},${rightData[2]},0.7)`;
                 };
                 img.src = this.thumbnailUrl;
             },
