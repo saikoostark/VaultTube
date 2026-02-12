@@ -1,4 +1,15 @@
 {% if playlist %}
+<style>
+    .playlist-content {
+        max-height: 400px;
+        transition: max-height 0.3s ease-out, opacity 0.2s ease-out;
+    }
+    .playlist-minimized .playlist-content {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+    }
+</style>
 <div class="playlist-wrapper bg-[#0f0f0f] border border-[#303030] rounded-xl overflow-hidden shadow-lg" :class="{ 'playlist-minimized': playlistMinimized }">
     <div class="bg-[#272727] p-4 flex items-center justify-between cursor-pointer" @click="playlistMinimized = !playlistMinimized; localStorage.setItem('playlistMinimized', playlistMinimized)">
         <div class="flex flex-col">
@@ -7,7 +18,7 @@
         </div>
         <svg class="w-5 h-5 transition-transform" :class="playlistMinimized ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
     </div>
-    <div class="playlist-content max-h-[400px] overflow-y-auto">
+    <div class="playlist-content overflow-y-auto">
         {% for p_video in playlist_videos %}
         <a href="{% url 'videos:video_detail' p_video.id %}?list={{ playlist.id }}" 
            class="flex gap-2 p-2 hover:bg-[#272727] transition-colors {% if p_video.id == video.id %}bg-[#272727]{% endif %}">
