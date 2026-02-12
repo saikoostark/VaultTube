@@ -5,6 +5,7 @@ app_name = "videos"
 
 urlpatterns = [
     path("", views.VideoListView.as_view(), name="video_list"),
+    path("search/", views.SearchView.as_view(), name="search"),
     path("timeline/", views.TimelineView.as_view(), name="timeline"),
     path("v/<str:video_id>/", views.VideoDetailView.as_view(), name="video_detail"),
     path("v/<str:video_id>/notes/", views.CreateNoteView.as_view(), name="note_create"),

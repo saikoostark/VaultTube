@@ -2,20 +2,40 @@ from django.db.models import QuerySet, Q, Prefetch
 from .models import Video, Channel, Playlist
 
 
-def video_list(*, search: str = None) -> QuerySet[Video]:
-    # Home page: return videos in random order or shuffled
-    # For real 'random' we can use ?, but it's expensive.
-    # Let's just use a mixed order or recent for now, or true random if DB is small.
-    qs = Video.objects.select_related("channel").order_by("?")
+def unified_search(*, query: str = None, content_type: str = None) -> dict:
+    results = {
+        "videos": Video.objects.none(),
+        "channels": Channel.objects.none(),
+        "playlists": Playlist.objects.none(),
+    }
 
-    if search:
-        qs = (
+    if not query:
+        return results
+
+    if content_type == "all" or content_type is None or content_type == "videos":
+        results["videos"] = (
             Video.objects.select_related("channel")
-            .filter(Q(title__icontains=search) | Q(channel__title__icontains=search))
+            .filter(Q(title__icontains=query) | Q(channel__title__icontains=query))
             .order_by("-published_at")
         )
 
-    return qs
+    if content_type == "all" or content_type is None or content_type == "channels":
+        results["channels"] = Channel.objects.filter(
+            Q(title__icontains=query)
+        ).order_by("title")
+
+    if content_type == "all" or content_type is None or content_type == "playlists":
+        results["playlists"] = (
+            Playlist.objects.filter(Q(title__icontains=query))
+            .prefetch_related("videos")
+            .order_by("title")
+        )
+
+    return results
+
+
+def video_list() -> QuerySet[Video]:
+    return Video.objects.select_related("channel").order_by("?")
 
 
 def video_timeline() -> QuerySet[Video]:

@@ -13,6 +13,7 @@ from .selectors import (
     playlist_list,
     playlist_detail,
     channel_list,
+    unified_search,
 )
 from .services import (
     sync_video_from_url,
@@ -30,8 +31,7 @@ class VideoListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        search = self.request.GET.get("search")
-        return video_list(search=search)
+        return video_list()
 
     def get_template_names(self):
         if self.request.htmx:
@@ -320,4 +320,31 @@ class NoteFormView(View):
 
         return render(
             request, "videos/includes/_note_form.html", {"video": video, "note": note}
+        )
+
+
+class SearchView(View):
+    template_name = "videos/search.html"
+
+    def get(self, request):
+        query = request.GET.get("q", "").strip()
+        content_type = request.GET.get("type", "all")
+
+        results = unified_search(query=query, content_type=content_type)
+
+        total_results = (
+            results["videos"].count()
+            + results["channels"].count()
+            + results["playlists"].count()
+        )
+
+        return render(
+            request,
+            self.template_name,
+            {
+                "query": query,
+                "content_type": content_type,
+                "results": results,
+                "total_results": total_results,
+            },
         )
