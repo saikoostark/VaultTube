@@ -1,6 +1,7 @@
 from django.db.models import QuerySet, Q, Prefetch, Case, When, Value, IntegerField
 from .models import Video, Channel, Playlist, Note
 from .vector_store import search_similar
+from .pagination import encode_search_cursor, decode_search_cursor
 
 
 def unified_search(*, query: str = None, content_type: str = None) -> dict:
@@ -79,6 +80,133 @@ def unified_search(*, query: str = None, content_type: str = None) -> dict:
             )
 
     return results
+
+
+def paginated_unified_search(
+    *, query: str, content_type: str = None, cursor: str = None, limit: int = 12
+) -> dict:
+    if not query:
+        return {
+            "items": [],
+            "next_cursor": None,
+            "has_next": False,
+            "total_count": 0,
+        }
+
+    offset = decode_search_cursor(cursor)
+    max_fetch = 100
+    fetch_limit = min(offset + limit + 1, max_fetch)
+
+    all_items = []
+
+    valid_types = ["videos", "channels", "playlists", "notes"]
+    types_to_search = (
+        valid_types
+        if content_type in [None, "all"]
+        else [content_type]
+        if content_type in valid_types
+        else valid_types
+    )
+
+    vector_results = search_similar(query, n_results=fetch_limit)
+
+    if "videos" in types_to_search:
+        video_data = vector_results["videos"]
+        video_ids = video_data["ids"]
+        distances = video_data["distances"]
+        if video_ids:
+            videos = {
+                v.id: v
+                for v in Video.objects.select_related("channel").filter(
+                    id__in=video_ids
+                )
+            }
+            for idx, vid in enumerate(video_ids):
+                if vid in videos:
+                    all_items.append(
+                        {
+                            "type": "video",
+                            "id": vid,
+                            "distance": distances[idx],
+                            "obj": videos[vid],
+                        }
+                    )
+
+    if "channels" in types_to_search:
+        channel_data = vector_results["channels"]
+        channel_ids = channel_data["ids"]
+        distances = channel_data["distances"]
+        if channel_ids:
+            channels = {c.id: c for c in Channel.objects.filter(id__in=channel_ids)}
+            for idx, cid in enumerate(channel_ids):
+                if cid in channels:
+                    all_items.append(
+                        {
+                            "type": "channel",
+                            "id": cid,
+                            "distance": distances[idx],
+                            "obj": channels[cid],
+                        }
+                    )
+
+    if "playlists" in types_to_search:
+        playlist_data = vector_results["playlists"]
+        playlist_ids = playlist_data["ids"]
+        distances = playlist_data["distances"]
+        if playlist_ids:
+            playlists = {
+                p.id: p
+                for p in Playlist.objects.filter(id__in=playlist_ids).prefetch_related(
+                    "videos"
+                )
+            }
+            for idx, pid in enumerate(playlist_ids):
+                if pid in playlists:
+                    all_items.append(
+                        {
+                            "type": "playlist",
+                            "id": pid,
+                            "distance": distances[idx],
+                            "obj": playlists[pid],
+                        }
+                    )
+
+    if "notes" in types_to_search:
+        note_data = vector_results["notes"]
+        note_ids = note_data["ids"]
+        distances = note_data["distances"]
+        if note_ids:
+            notes = {
+                n.id: n
+                for n in Note.objects.select_related("video__channel").filter(
+                    id__in=note_ids
+                )
+            }
+            for idx, nid in enumerate(note_ids):
+                if nid in notes:
+                    all_items.append(
+                        {
+                            "type": "note",
+                            "id": nid,
+                            "distance": distances[idx],
+                            "obj": notes[nid],
+                        }
+                    )
+
+    all_items.sort(key=lambda x: x["distance"])
+
+    total_count = len(all_items)
+    page_items = all_items[offset : offset + limit]
+    has_next = len(all_items) > offset + limit
+
+    next_cursor = encode_search_cursor(offset + limit) if has_next else None
+
+    return {
+        "items": page_items,
+        "next_cursor": next_cursor,
+        "has_next": has_next,
+        "total_count": total_count,
+    }
 
 
 def video_list() -> QuerySet[Video]:

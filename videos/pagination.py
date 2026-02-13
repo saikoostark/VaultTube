@@ -131,3 +131,20 @@ def get_playlist_list_cursor(cursor: Optional[str] = None, limit: int = 12) -> d
         descending=False,
     )
     return paginator.get_page(cursor)
+
+
+def encode_search_cursor(offset: int) -> Optional[str]:
+    if offset <= 0:
+        return None
+    data = json.dumps({"offset": offset})
+    return base64.urlsafe_b64encode(data.encode()).decode()
+
+
+def decode_search_cursor(cursor: Optional[str]) -> int:
+    if not cursor:
+        return 0
+    try:
+        data = base64.urlsafe_b64decode(cursor.encode()).decode()
+        return json.loads(data).get("offset", 0)
+    except Exception:
+        return 0

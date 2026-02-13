@@ -13,7 +13,7 @@ from .selectors import (
     channel_list,
     playlist_list,
     playlist_detail,
-    unified_search,
+    paginated_unified_search,
     related_videos,
 )
 from .services import (
@@ -375,29 +375,29 @@ class NoteFormView(View):
 
 class SearchView(View):
     template_name = "videos/search.html"
+    partial_template = "videos/includes/_search_results.html"
 
     def get(self, request):
         query = request.GET.get("q", "").strip()
         content_type = request.GET.get("type", "all")
+        cursor = request.GET.get("cursor")
 
-        results = unified_search(query=query, content_type=content_type)
-
-        total_results = (
-            results["videos"].count()
-            + results["channels"].count()
-            + results["playlists"].count()
+        results = paginated_unified_search(
+            query=query, content_type=content_type, cursor=cursor, limit=12
         )
 
-        return render(
-            request,
-            self.template_name,
-            {
-                "query": query,
-                "content_type": content_type,
-                "results": results,
-                "total_results": total_results,
-            },
-        )
+        context = {
+            "query": query,
+            "content_type": content_type,
+            "results": results,
+            "total_results": results["total_count"],
+            "next_cursor": results["next_cursor"],
+            "has_next": results["has_next"],
+        }
+
+        if request.htmx and cursor:
+            return render(request, self.partial_template, context)
+        return render(request, self.template_name, context)
 
 
 class DeleteVideoView(View):

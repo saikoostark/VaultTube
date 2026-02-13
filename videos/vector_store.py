@@ -136,24 +136,26 @@ def delete_embedding(collection_name: str, item_id: str):
 
 
 def search_similar(
-    query: str, collection_name: str = None, n_results: int = DEFAULT_N_RESULTS
+    query: str,
+    collection_name: str = None,
+    n_results: int = DEFAULT_N_RESULTS,
 ) -> dict:
     from .embeddings import get_embedding
 
     query_embedding = get_embedding(query)
     if query_embedding is None:
         return {
-            "videos": {"ids": [], "distances": [], "metadatas": []},
-            "channels": {"ids": [], "distances": [], "metadatas": []},
-            "playlists": {"ids": [], "distances": [], "metadatas": []},
-            "notes": {"ids": [], "distances": [], "metadatas": []},
+            "videos": {"ids": [], "distances": [], "metadatas": [], "count": 0},
+            "channels": {"ids": [], "distances": [], "metadatas": [], "count": 0},
+            "playlists": {"ids": [], "distances": [], "metadatas": [], "count": 0},
+            "notes": {"ids": [], "distances": [], "metadatas": [], "count": 0},
         }
 
     results = {
-        "videos": {"ids": [], "distances": [], "metadatas": []},
-        "channels": {"ids": [], "distances": [], "metadatas": []},
-        "playlists": {"ids": [], "distances": [], "metadatas": []},
-        "notes": {"ids": [], "distances": [], "metadatas": []},
+        "videos": {"ids": [], "distances": [], "metadatas": [], "count": 0},
+        "channels": {"ids": [], "distances": [], "metadatas": [], "count": 0},
+        "playlists": {"ids": [], "distances": [], "metadatas": [], "count": 0},
+        "notes": {"ids": [], "distances": [], "metadatas": [], "count": 0},
     }
 
     collections_to_search = (
@@ -175,13 +177,15 @@ def search_similar(
                 continue
 
             search_results = collection.query(
-                query_embeddings=[query_embedding], n_results=min(n_results, count)
+                query_embeddings=[query_embedding],
+                n_results=min(n_results, count),
             )
 
             results[coll_name] = {
                 "ids": search_results.get("ids", [[]])[0],
                 "distances": search_results.get("distances", [[]])[0],
                 "metadatas": search_results.get("metadatas", [[]])[0],
+                "count": count,
             }
         except Exception as e:
             continue

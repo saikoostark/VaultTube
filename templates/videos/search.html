@@ -18,7 +18,6 @@
         {% endif %}
     </div>
 
-    <!-- Filter Tabs -->
     <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
         <a href="?q={{ query|default:'' }}&type=all"
            class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if content_type == 'all' or content_type is None %}bg-white text-black{% else %}bg-[#272727] hover:bg-[#3f3f3f]{% endif %}">
@@ -26,15 +25,19 @@
         </a>
         <a href="?q={{ query|default:'' }}&type=videos"
            class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if content_type == 'videos' %}bg-white text-black{% else %}bg-[#272727] hover:bg-[#3f3f3f]{% endif %}">
-            Videos ({{ results.videos.count }})
+            Videos
         </a>
         <a href="?q={{ query|default:'' }}&type=channels"
            class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if content_type == 'channels' %}bg-white text-black{% else %}bg-[#272727] hover:bg-[#3f3f3f]{% endif %}">
-            Channels ({{ results.channels.count }})
+            Channels
         </a>
         <a href="?q={{ query|default:'' }}&type=playlists"
            class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if content_type == 'playlists' %}bg-white text-black{% else %}bg-[#272727] hover:bg-[#3f3f3f]{% endif %}">
-            Playlists ({{ results.playlists.count }})
+            Playlists
+        </a>
+        <a href="?q={{ query|default:'' }}&type=notes"
+           class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if content_type == 'notes' %}bg-white text-black{% else %}bg-[#272727] hover:bg-[#3f3f3f]{% endif %}">
+            Notes
         </a>
     </div>
 
@@ -50,107 +53,16 @@
             <p class="text-sm mt-2">Try different keywords or check your spelling</p>
         </div>
     {% else %}
-        <!-- Channels Section -->
-        {% if results.channels.exists %}
-        <div class="mb-8">
-            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
-                Channels
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {% for channel in results.channels %}
-                <a href="{% url 'videos:channel_detail' channel.id %}" class="flex items-center gap-4 p-4 bg-[#272727] rounded-xl hover:bg-[#3f3f3f] transition-colors group">
-                    <div class="w-12 h-12 rounded-full bg-[#303030] flex-shrink-0 overflow-hidden">
-                        {% if channel.thumbnail %}
-                            <img src="{{ channel.thumbnail.url }}" class="w-full h-full object-cover" loading="lazy">
-                        {% else %}
-                            <div class="w-full h-full flex items-center justify-center text-lg font-bold">{{ channel.title|first|upper }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <h3 class="font-bold truncate group-hover:text-blue-400">{{ channel.title }}</h3>
-                        <p class="text-sm text-[#aaaaaa]">{{ channel.videos.count }} videos</p>
-                    </div>
-                </a>
-                {% endfor %}
-            </div>
+        <div id="search-results" class="flex flex-col gap-4">
+            {% include "videos/includes/_search_results.html" %}
         </div>
-        {% endif %}
 
-        <!-- Playlists Section -->
-        {% if results.playlists.exists %}
-        <div class="mb-8">
-            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
-                Playlists
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {% for playlist in results.playlists %}
-                <a href="{% url 'videos:playlist_detail' playlist.id %}" class="group">
-                    <div class="relative aspect-video rounded-xl overflow-hidden bg-[#272727] mb-2">
-                        {% with first_video=playlist.videos.first %}
-                            {% if first_video and first_video.thumbnail %}
-                                <img src="{{ first_video.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                            {% endif %}
-                        {% endwith %}
-                        <div class="absolute inset-0 flex items-end justify-end bg-black/20 group-hover:bg-black/10 transition-colors p-3">
-                            <div class="bg-black/80 backdrop-blur-sm rounded px-2 py-1 flex items-center gap-2">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
-                                <span class="text-xs font-bold">{{ playlist.videos.count }}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <h3 class="font-bold text-sm truncate group-hover:text-blue-400">{{ playlist.title }}</h3>
-                    <p class="text-xs text-[#aaaaaa] mt-1">View full playlist</p>
-                </a>
-                {% endfor %}
-            </div>
+        <div id="search-spinner" class="htmx-indicator flex justify-center py-4">
+            <svg class="animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
         </div>
-        {% endif %}
-
-        <!-- Videos Section -->
-        {% if results.videos.exists %}
-        <div class="mb-8">
-            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                Videos
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {% for video in results.videos %}
-                <div class="flex flex-col gap-3 group">
-                    <a href="{% url 'videos:video_detail' video.id %}" class="relative aspect-video rounded-xl overflow-hidden bg-[#272727]">
-                        {% if video.thumbnail %}
-                            <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy">
-                        {% endif %}
-                        <div class="absolute bottom-2 right-2 bg-black/80 text-white text-xs font-medium px-1.5 py-0.5 rounded">
-                            {{ video.duration|format_duration }}
-                        </div>
-                    </a>
-                    <div class="flex gap-3">
-                        <div class="flex-shrink-0 mt-1">
-                            <a href="{% url 'videos:channel_detail' video.channel.id %}" class="w-9 h-9 rounded-full bg-[#272727] flex items-center justify-center font-medium overflow-hidden border border-[#303030]">
-                                {% if video.channel.thumbnail %}
-                                    <img src="{{ video.channel.thumbnail.url }}" class="w-full h-full object-cover" loading="lazy">
-                                {% else %}
-                                    {{ video.channel.title|first|upper }}
-                                {% endif %}
-                            </a>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <h3 class="font-bold line-clamp-2 text-sm leading-tight">
-                                <a href="{% url 'videos:video_detail' video.id %}" class="hover:text-blue-400">{{ video.title }}</a>
-                            </h3>
-                            <div class="text-sm text-[#aaaaaa]">
-                                <div class="hover:text-white cursor-pointer">{{ video.channel.title }}</div>
-                                <div>{{ video.published_at|timesince }} ago</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
     {% endif %}
 </div>
 {% endblock %}

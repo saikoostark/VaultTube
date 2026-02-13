@@ -1,0 +1,114 @@
+{% load time_filters %}
+{% for item in results.items %}
+<div class="flex gap-4 py-4 group">
+    {% if item.type == 'video' %}
+    <a href="{% url 'videos:video_detail' item.obj.id %}" class="flex-shrink-0 w-64 sm:w-80 md:w-96 aspect-video rounded-xl overflow-hidden bg-[#272727]">
+        {% if item.obj.thumbnail %}
+            <img src="{{ item.obj.thumbnail.url }}" alt="{{ item.obj.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy">
+        {% else %}
+            <div class="w-full h-full flex items-center justify-center text-[#aaaaaa]">No Thumbnail</div>
+        {% endif %}
+        <div class="absolute bottom-2 right-2 bg-black/80 text-white text-xs font-medium px-1.5 py-0.5 rounded">
+            {{ item.obj.duration|format_duration }}
+        </div>
+    </a>
+    <div class="flex flex-col gap-2 min-w-0 flex-1 py-1">
+        <h3 class="font-bold line-clamp-2 text-lg leading-tight">
+            <a href="{% url 'videos:video_detail' item.obj.id %}" class="hover:text-blue-400">
+                {{ item.obj.title }}
+            </a>
+        </h3>
+        <div class="flex items-center gap-2 text-sm text-[#aaaaaa]">
+            <a href="{% url 'videos:channel_detail' item.obj.channel.id %}" class="flex items-center gap-2 hover:text-white">
+                <div class="w-6 h-6 rounded-full bg-[#272727] flex items-center justify-center overflow-hidden">
+                    {% if item.obj.channel.thumbnail %}
+                        <img src="{{ item.obj.channel.thumbnail.url }}" class="w-full h-full object-cover" loading="lazy">
+                    {% else %}
+                        {{ item.obj.channel.title|first|upper }}
+                    {% endif %}
+                </div>
+                <span>{{ item.obj.channel.title }}</span>
+            </a>
+        </div>
+        <div class="text-sm text-[#aaaaaa]">
+            {{ item.obj.published_at|timesince }} ago
+        </div>
+    </div>
+
+    {% elif item.type == 'channel' %}
+    <div class="flex-shrink-0 w-64 sm:w-80 md:w-96 aspect-video rounded-xl bg-[#272727] flex items-center justify-center">
+        <a href="{% url 'videos:channel_detail' item.obj.id %}" class="w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-full overflow-hidden border border-[#303030] flex items-center justify-center">
+            {% if item.obj.thumbnail %}
+                <img src="{{ item.obj.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy">
+            {% else %}
+                <div class="w-full h-full bg-[#272727] flex items-center justify-center text-4xl font-bold">{{ item.obj.title|first|upper }}</div>
+            {% endif %}
+        </a>
+    </div>
+    <div class="flex flex-col gap-2 min-w-0 flex-1 py-1 justify-center">
+        <h3 class="font-bold text-lg">
+            <a href="{% url 'videos:channel_detail' item.obj.id %}" class="hover:text-blue-400">
+                {{ item.obj.title }}
+            </a>
+        </h3>
+        <div class="text-sm text-[#aaaaaa]">@{{ item.obj.id|slice:":10" }}</div>
+        <div class="text-sm text-[#aaaaaa]">{{ item.obj.videos.count }} videos</div>
+    </div>
+
+    {% elif item.type == 'playlist' %}
+    <a href="{% url 'videos:playlist_detail' item.obj.id %}" class="flex-shrink-0 w-64 sm:w-80 md:w-96 aspect-video rounded-xl overflow-hidden bg-[#272727] relative">
+        {% with first_video=item.obj.videos.first %}
+            {% if first_video and first_video.thumbnail %}
+                <img src="{{ first_video.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy">
+            {% endif %}
+        {% endwith %}
+        <div class="absolute inset-0 flex items-end justify-end bg-black/20 group-hover:bg-black/10 transition-colors p-2">
+            <div class="bg-black/80 backdrop-blur-sm rounded px-2 py-1 flex items-center gap-1">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+                <span class="text-sm font-bold">{{ item.obj.videos.count }} videos</span>
+            </div>
+        </div>
+    </a>
+    <div class="flex flex-col gap-2 min-w-0 flex-1 py-1 justify-center">
+        <h3 class="font-bold line-clamp-2 text-lg leading-tight">
+            <a href="{% url 'videos:playlist_detail' item.obj.id %}" class="hover:text-blue-400">
+                {{ item.obj.title }}
+            </a>
+        </h3>
+        <div class="text-sm text-[#aaaaaa]">View full playlist</div>
+    </div>
+
+    {% elif item.type == 'note' %}
+    <a href="{% url 'videos:video_detail' item.obj.video.id %}?t={{ item.obj.timestamp|default:'0' }}" class="flex-shrink-0 w-64 sm:w-80 md:w-96 aspect-video rounded-xl overflow-hidden bg-[#272727] relative">
+        {% if item.obj.video.thumbnail %}
+            <img src="{{ item.obj.video.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy">
+        {% endif %}
+        {% if item.obj.timestamp %}
+        <div class="absolute bottom-2 right-2 bg-purple-600/90 text-white text-sm font-medium px-2 py-1 rounded">
+            {{ item.obj.timestamp|format_duration }}
+        </div>
+        {% endif %}
+    </a>
+    <div class="flex flex-col gap-2 min-w-0 flex-1 py-1">
+        <div class="text-sm text-purple-400 font-medium">Note</div>
+        <p class="text-base line-clamp-3">{{ item.obj.content }}</p>
+        <div class="text-sm text-[#aaaaaa]">
+            From: <a href="{% url 'videos:video_detail' item.obj.video.id %}" class="hover:text-white">{{ item.obj.video.title }}</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% empty %}
+<div class="text-center py-8 text-[#aaaaaa]">
+    <p>No results found</p>
+</div>
+{% endfor %}
+
+{% if has_next %}
+<div hx-get="{% url 'videos:search' %}?q={{ query|default:'' }}&type={{ content_type }}&cursor={{ next_cursor }}"
+     hx-trigger="revealed"
+     hx-swap="afterend"
+     hx-indicator="#search-spinner"
+     hx-on::after-request="this.remove()"
+     class="py-4"></div>
+{% endif %}
