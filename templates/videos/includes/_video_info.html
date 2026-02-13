@@ -8,6 +8,8 @@
     }
 </style>
 <div class="mt-4">
+    <h1 class="text-xl font-bold mb-2">{{ video.title }}</h1>
+    
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#303030] pb-4">
         <div class="flex items-center gap-3">
             <a href="{% url 'videos:channel_detail' video.channel.id %}" class="w-10 h-10 rounded-full bg-[#272727] flex items-center justify-center font-medium overflow-hidden border border-[#303030]">
