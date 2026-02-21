@@ -90,11 +90,9 @@
             My Notes
         </h2>
         
-        <div id="note-form-container">
-            {% include "videos/includes/_note_form.html" with video=video only %}
-        </div>
+        {% include "videos/includes/_note_form.html" with video=video only %}
         
-        <div class="mt-4">
+        <div class="mt-4" id="notes-list">
             {% include "videos/includes/_notes_list.html" with video=video notes=video.notes.all only %}
         </div>
     </div>

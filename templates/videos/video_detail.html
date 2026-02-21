@@ -94,13 +94,32 @@ x-cloak>
 
 {% block extra_scripts %}
 <script>
-    // Global seekTo for info/chapter buttons
     window.seekTo = function(seconds) {
         const video = document.getElementById('main-video');
         if (video) {
             video.currentTime = seconds;
             video.play();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    window.captureTimestamp = function() {
+        const video = document.getElementById('main-video');
+        if (video) {
+            const time = Math.floor(video.currentTime);
+            const hours = Math.floor(time / 3600);
+            const minutes = Math.floor((time % 3600) / 60);
+            const seconds = time % 60;
+            let display;
+            if (hours > 0) {
+                display = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            } else {
+                display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }
+            const displayEl = document.getElementById('timestamp-display');
+            const inputEl = document.getElementById('timestamp-input');
+            if (displayEl) displayEl.textContent = display;
+            if (inputEl) inputEl.value = time;
         }
     }
 </script>
