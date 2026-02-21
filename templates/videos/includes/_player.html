@@ -1,16 +1,13 @@
 {% load time_filters %}
-<div id="player-glow-wrapper" class="relative overflow-hidden" x-data="vaultTubePlayer({
+<div id="player-glow-wrapper" class="relative overflow-visible" x-data="vaultTubePlayer({
         videoId: '{{ video.id }}',
         chapters: {{ video.chapters.all|chapters_to_json }},
         nextVideoUrl: '{% if next_video %}{% url 'videos:video_detail' next_video.id %}?list={{ playlist.id }}{% endif %}',
         thumbnailUrl: '{% if video.thumbnail %}{{ video.thumbnail.url }}{% endif %}'
      })" @mousemove="showControls()" @mouseleave="hideControls()">
-    <div id="player-glow" class="absolute top-0 left-0 right-0 h-full opacity-0 transition-opacity duration-700 pointer-events-none blur-[80px] scale-150" :style="`background: linear-gradient(to right, ${glowColorLeft}, ${glowColorRight}); opacity: ${glowOpacity};`">
-    </div>
-    <div id="player-glow-inner" class="absolute top-0 left-0 right-0 h-full opacity-0 transition-opacity duration-700 pointer-events-none blur-[40px] scale-110" :style="`background: linear-gradient(to right, ${glowColorLeft}, ${glowColorRight}); opacity: ${glowOpacityInner};`">
-    </div>
-
-    <div id="vt-player-root" class="relative group w-full bg-black overflow-hidden select-none transition-all duration-300 player-wrapper" :class="[cinemaMode ? 'rounded-none' : 'rounded-xl', { 'cursor-none': !controlsVisible && playing }]">
+    <div id="vt-player-root" class="relative group w-full bg-black overflow-hidden select-none transition-all duration-300 player-wrapper" 
+         :class="[cinemaMode ? 'rounded-none' : 'rounded-xl', { 'cursor-none': !controlsVisible && playing }]"
+         :style="`box-shadow: 0 0 80px 20px ${glowColorLeft};`">
 
         <style>
             .volume-slider-input {
@@ -271,10 +268,7 @@
             nextVideoUrl: config.nextVideoUrl,
             thumbnailUrl: config.thumbnailUrl || '',
             isFullscreen: false,
-            glowColorLeft: 'rgba(255,0,0,0.3)',
-            glowColorRight: 'rgba(255,0,0,0.1)',
-            glowOpacity: 0,
-            glowOpacityInner: 0,
+            glowColorLeft: 'rgba(100,100,100,0.15)',
             cinemaMode: localStorage.getItem('cinemaMode') === 'true',
             videoId: config.videoId,
             lastSavedTime: 0,
@@ -365,11 +359,6 @@
                     this.initChapterSegments();
                 });
 
-                this.$watch('playing', (isPlaying) => {
-                    this.glowOpacity = isPlaying ? 1 : 0;
-                    this.glowOpacityInner = isPlaying ? 0.6 : 0;
-                });
-
                 this.$watch('cinemaMode', (val) => {
                     localStorage.setItem('cinemaMode', val);
                 });
@@ -388,13 +377,8 @@
                     ctx.drawImage(img, 0, 0, 50, 50);
 
                     const leftData = ctx.getImageData(0, 25, 5, 1).data;
-                    const rightData = ctx.getImageData(45, 25, 5, 1).data;
 
-                    const leftColor = this.rgbToHex(leftData[0], leftData[1], leftData[2]);
-                    const rightColor = this.rgbToHex(rightData[0], rightData[1], rightData[2]);
-
-                    this.glowColorLeft = `rgba(${leftData[0]},${leftData[1]},${leftData[2]},0.9)`;
-                    this.glowColorRight = `rgba(${rightData[0]},${rightData[1]},${rightData[2]},0.7)`;
+                    this.glowColorLeft = `rgba(${leftData[0]},${leftData[1]},${leftData[2]},0.15)`;
                 };
                 img.src = this.thumbnailUrl;
             },
