@@ -47,11 +47,14 @@
 
     <div class="flex-1 flex flex-col gap-4">
         {% for video in playlist.videos.all %}
-            <div class="flex gap-3 group">
+            <div class="video-card flex gap-3 group p-3 -m-3 rounded-xl transition-all duration-300"
+                 x-data="videoCard"
+                 @mouseenter="$el.style.background = cardColor"
+                 @mouseleave="$el.style.background = 'transparent'">
                 <div class="w-8 text-[#aaaaaa] flex items-center justify-center text-sm font-medium">{{ forloop.counter }}</div>
                 <a href="{% url 'videos:video_detail' video.id %}?list={{ playlist.id }}" class="relative w-40 aspect-video rounded-lg overflow-hidden flex-shrink-0 bg-[#272727]">
                     {% if video.thumbnail %}
-                        <img src="{{ video.thumbnail.url }}" class="w-full h-full object-cover" loading="lazy">
+                        <img src="{{ video.thumbnail.url }}" class="w-full h-full object-cover" loading="lazy" @load="extractColor">
                     {% endif %}
                     {% if video.duration %}
                         <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] px-1 rounded">
@@ -60,11 +63,11 @@
                     {% endif %}
                 </a>
                 <div class="flex flex-col gap-1 py-1">
-                    <h3 class="font-bold line-clamp-2 text-sm leading-tight group-hover:text-blue-400">
+                    <h3 class="font-bold line-clamp-2 text-sm leading-tight">
                         <a href="{% url 'videos:video_detail' video.id %}?list={{ playlist.id }}">{{ video.title }}</a>
                     </h3>
                     <div class="text-xs text-[#aaaaaa]">
-                        <a href="{% url 'videos:channel_detail' video.channel.id %}" class="hover:text-white">{{ video.channel.title }}</a>
+                        <a href="{% url 'videos:channel_detail' video.channel.id %}">{{ video.channel.title }}</a>
                     </div>
                 </div>
             </div>

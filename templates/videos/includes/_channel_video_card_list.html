@@ -1,16 +1,19 @@
 {% load time_filters %}
 {% for video in video_list %}
-<div class="flex flex-col gap-3 group">
+<div class="video-card flex flex-col gap-3 group p-3 -m-3 rounded-xl transition-all duration-300"
+     x-data="videoCard"
+     @mouseenter="$el.style.background = cardColor"
+     @mouseleave="$el.style.background = 'transparent'">
     <a href="{% url 'videos:video_detail' video.id %}" class="relative aspect-video rounded-xl overflow-hidden bg-[#272727]">
         {% if video.thumbnail %}
-            <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy">
+            <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" @load="extractColor">
         {% endif %}
         <div class="absolute bottom-2 right-2 bg-black/80 text-white text-xs font-medium px-1.5 py-0.5 rounded">
             {{ video.duration|format_duration }}
         </div>
     </a>
     <div class="flex flex-col gap-1">
-        <h3 class="font-bold line-clamp-2 text-sm md:text-base leading-tight group-hover:text-blue-400">
+        <h3 class="font-bold line-clamp-2 text-sm md:text-base leading-tight">
             <a href="{% url 'videos:video_detail' video.id %}">{{ video.title }}</a>
         </h3>
             <div class="text-xs text-[#aaaaaa]">

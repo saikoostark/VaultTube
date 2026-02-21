@@ -1,8 +1,11 @@
 {% load time_filters %}
-<div id="history-item-{{ history.id }}" class="flex gap-4 group relative">
+<div id="history-item-{{ history.id }}" class="video-card flex gap-4 group relative p-3 -m-3 rounded-xl transition-all duration-300"
+     x-data="videoCard"
+     @mouseenter="$el.style.background = cardColor"
+     @mouseleave="$el.style.background = 'transparent'">
     <a href="{% url 'videos:video_detail' history.video.id %}" class="relative w-52 sm:w-72 aspect-video rounded-xl overflow-hidden flex-shrink-0 bg-[#272727]">
         {% if history.video.thumbnail %}
-            <img src="{{ history.video.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+            <img src="{{ history.video.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" @load="extractColor">
         {% endif %}
         <div class="absolute bottom-2 right-2 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
             {{ history.video.duration|format_duration }}
@@ -11,20 +14,20 @@
     
     <div class="flex flex-col gap-1 py-1 flex-1 min-w-0">
         <div class="flex justify-between items-start gap-4">
-            <h3 class="font-bold line-clamp-2 text-base md:text-lg leading-tight group-hover:text-blue-400">
+            <h3 class="font-bold line-clamp-2 text-base md:text-lg leading-tight">
                 <a href="{% url 'videos:video_detail' history.video.id %}">{{ history.video.title }}</a>
             </h3>
             <button 
                 hx-delete="{% url 'videos:history_delete' history.id %}"
                 hx-target="#history-item-{{ history.id }}"
                 hx-swap="outerHTML"
-                class="p-2 text-[#aaaaaa] hover:text-white hover:bg-[#272727] rounded-full opacity-0 group-hover:opacity-100 transition-all">
+                class="p-2 text-[#aaaaaa] hover:bg-[#272727] rounded-full opacity-0 group-hover:opacity-100 transition-all">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
             </button>
         </div>
 
         <div class="text-xs text-[#aaaaaa] flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
-            <a href="{% url 'videos:channel_detail' history.video.channel.id %}" class="hover:text-white font-medium">{{ history.video.channel.title }}</a>
+            <a href="{% url 'videos:channel_detail' history.video.channel.id %}" class="font-medium">{{ history.video.channel.title }}</a>
             <span class="text-[#303030]">•</span>
             <span class="text-[#aaaaaa]">{{ history.video.published_at|timesince }} ago</span>
             <span class="text-[#303030]">•</span>

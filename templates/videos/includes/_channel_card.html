@@ -1,14 +1,17 @@
-<div class="flex flex-col items-center gap-4 group">
+<div class="video-card flex flex-col items-center gap-4 group p-3 -m-3 rounded-xl transition-all duration-300"
+     x-data="videoCard"
+     @mouseenter="$el.style.background = cardColor"
+     @mouseleave="$el.style.background = 'transparent'">
     <a href="{% url 'videos:channel_detail' channel.id %}" class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden bg-[#272727] shadow-lg border border-[#303030]">
         {% if channel.thumbnail %}
-            <img src="{{ channel.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy">
+            <img src="{{ channel.thumbnail.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" loading="lazy" @load="extractColor">
         {% else %}
             <div class="w-full h-full flex items-center justify-center text-4xl font-bold">{{ channel.title|first|upper }}</div>
         {% endif %}
     </a>
     <div class="text-center">
         <h3 class="font-bold text-base md:text-lg">
-            <a href="{% url 'videos:channel_detail' channel.id %}" class="hover:text-blue-400">
+            <a href="{% url 'videos:channel_detail' channel.id %}">
                 {{ channel.title }}
             </a>
         </h3>

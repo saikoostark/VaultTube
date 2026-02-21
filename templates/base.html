@@ -59,5 +59,56 @@
             event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
         });
     </script>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('videoCard', () => ({
+                cardColor: 'rgba(255,255,255,0.1)',
+                init() {
+                    setTimeout(() => this.extractColor(), 50);
+                },
+                extractColor() {
+                    const img = this.$el.querySelector('a img');
+                    if (!img || !img.complete) {
+                        setTimeout(() => this.extractColor(), 100);
+                        return;
+                    }
+                    
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    canvas.width = 1;
+                    canvas.height = 1;
+                    
+                    try {
+                        ctx.drawImage(img, 0, 0, 1, 1);
+                        const data = ctx.getImageData(0, 0, 1, 1).data;
+                        const r = data[0];
+                        const g = data[1];
+                        const b = data[2];
+                        const brightness = (r + g + b) / 3;
+                        
+                        // Ensure minimum brightness for visibility
+                        const minBrightness = 100;
+                        const adjustedR = Math.max(r, minBrightness);
+                        const adjustedG = Math.max(g, minBrightness);
+                        const adjustedB = Math.max(b, minBrightness);
+                        
+                        if (brightness > 200) {
+                            this.cardColor = 'rgba(100,100,100,0.15)';
+                        } else if (brightness > 150) {
+                            this.cardColor = `rgba(${Math.min(255, adjustedR + 50)},${Math.min(255, adjustedG + 50)},${Math.min(255, adjustedB + 50)},0.15)`;
+                        } else if (brightness > 100) {
+                            this.cardColor = `rgba(${Math.min(255, adjustedR + 40)},${Math.min(255, adjustedG + 40)},${Math.min(255, adjustedB + 40)},0.2)`;
+                        } else if (brightness > 50) {
+                            this.cardColor = `rgba(${Math.min(255, adjustedR + 60)},${Math.min(255, adjustedG + 60)},${Math.min(255, adjustedB + 60)},0.25)`;
+                        } else {
+                            this.cardColor = `rgba(${Math.min(255, adjustedR + 80)},${Math.min(255, adjustedG + 80)},${Math.min(255, adjustedB + 80)},0.3)`;
+                        }
+                    } catch (e) {
+                        console.log('Color extraction failed:', e);
+                    }
+                }
+            }));
+        });
+    </script>
 </body>
 </html>
