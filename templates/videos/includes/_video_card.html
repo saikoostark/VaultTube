@@ -16,13 +16,13 @@
     
     <div class="flex gap-3">
         <div class="flex-shrink-0 mt-1">
-            <div class="w-9 h-9 rounded-full bg-[#272727] flex items-center justify-center font-medium overflow-hidden border border-[#303030]">
+            <a href="{% url 'videos:channel_detail' video.channel.id %}" class="block w-9 h-9 rounded-full bg-[#272727] flex items-center justify-center font-medium overflow-hidden border border-[#303030] hover:border-[#505050] transition-colors">
                 {% if video.channel.thumbnail %}
                     <img src="{{ video.channel.thumbnail.url }}" alt="{{ video.channel.title }}" class="w-full h-full object-cover" loading="lazy">
                 {% else %}
                     {{ video.channel.title|first|upper }}
                 {% endif %}
-            </div>
+            </a>
         </div>
         <div class="flex flex-col gap-1">
             <h3 class="font-bold line-clamp-2 text-sm md:text-base leading-tight">
@@ -31,7 +31,7 @@
                 </a>
             </h3>
             <div class="text-sm text-[#aaaaaa]">
-                <div class="cursor-pointer">{{ video.channel.title }}</div>
+                <a href="{% url 'videos:channel_detail' video.channel.id %}" class="hover:text-white transition-colors">{{ video.channel.title }}</a>
                 <div>{{ video.published_at|timesince }} ago</div>
             </div>
         </div>
