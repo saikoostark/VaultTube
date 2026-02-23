@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Channel, Video, Playlist, PlaylistVideo, Chapter, Note
+from .models import Channel, Video, Playlist, PlaylistVideo, Chapter, Note, WatchLater
 
 
 class ChapterInline(admin.TabularInline):
@@ -37,3 +37,11 @@ class PlaylistAdmin(admin.ModelAdmin):
     list_display = ("id", "title")
     search_fields = ("title", "id")
     inlines = [PlaylistVideoInline]
+
+
+@admin.register(WatchLater)
+class WatchLaterAdmin(admin.ModelAdmin):
+    list_display = ("video", "added_at")
+    list_filter = ("added_at",)
+    search_fields = ("video__title", "video__id")
+    autocomplete_fields = ("video",)

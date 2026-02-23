@@ -97,6 +97,18 @@ def get_watch_history_cursor(cursor: Optional[str] = None, limit: int = 12) -> d
     return paginator.get_page(cursor)
 
 
+def get_watch_later_cursor(cursor: Optional[str] = None, limit: int = 12) -> dict:
+    from .models import WatchLater
+
+    paginator = CursorPaginator(
+        WatchLater.objects.select_related("video__channel"),
+        cursor_field="added_at",
+        limit=limit,
+        descending=True,
+    )
+    return paginator.get_page(cursor)
+
+
 def get_channel_videos_cursor(
     channel_id: str, cursor: Optional[str] = None, limit: int = 12
 ) -> dict:

@@ -25,12 +25,17 @@ from .services import (
     delete_video,
     delete_playlist,
     delete_channel,
+    add_to_watch_later,
+    remove_from_watch_later,
+    clear_watch_later,
+    is_in_watch_later,
 )
 from .background_tasks import run_in_background
 from .models import Video, WatchHistory, Channel, Playlist, Note
 from .pagination import (
     get_timeline_cursor,
     get_watch_history_cursor,
+    get_watch_later_cursor,
     get_channel_videos_cursor,
     get_playlist_list_cursor,
 )
@@ -247,6 +252,50 @@ class DeleteHistoryItemView(View):
     def delete(self, request, history_id):
         delete_history_item(history_id=history_id)
         return HttpResponse("")
+
+
+class WatchLaterListView(View):
+    template_name = "videos/watch_later.html"
+    partial_template = "videos/includes/_watch_later_item_list.html"
+
+    def get(self, request):
+        cursor = request.GET.get("cursor")
+        page_data = get_watch_later_cursor(cursor=cursor, limit=12)
+
+        context = {
+            "watch_later_list": page_data["items"],
+            "next_cursor": page_data["next_cursor"],
+            "has_next": page_data["has_next"],
+        }
+
+        if request.htmx:
+            return render(request, self.partial_template, context)
+        return render(request, self.template_name, context)
+
+
+class AddToWatchLaterView(View):
+    def post(self, request, video_id):
+        video = get_object_or_404(Video, id=video_id)
+        add_to_watch_later(video=video)
+        response = HttpResponse("")
+        response["HX-Trigger"] = "watch-later-updated"
+        return response
+
+
+class RemoveFromWatchLaterView(View):
+    def delete(self, request, video_id):
+        remove_from_watch_later(video_id=video_id)
+        response = HttpResponse("")
+        response["HX-Trigger"] = "watch-later-removed"
+        return response
+
+
+class ClearWatchLaterView(View):
+    def post(self, request):
+        clear_watch_later()
+        if request.htmx:
+            return render(request, "videos/includes/_watch_later_empty.html")
+        return redirect("videos:watch_later")
 
 
 class VideoFileStreamView(View):

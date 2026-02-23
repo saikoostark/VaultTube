@@ -12,6 +12,7 @@ from .models import (
     Channel,
     Playlist as VideoPlaylist,
     WatchHistory,
+    WatchLater,
     PlaylistVideo,
     Chapter,
     Note,
@@ -37,6 +38,23 @@ def clear_watch_history():
 
 def delete_history_item(*, history_id: int):
     WatchHistory.objects.filter(id=history_id).delete()
+
+
+def add_to_watch_later(*, video: Video) -> WatchLater:
+    watch_later, created = WatchLater.objects.get_or_create(video=video)
+    return watch_later
+
+
+def remove_from_watch_later(*, video_id: str):
+    WatchLater.objects.filter(video_id=video_id).delete()
+
+
+def clear_watch_later():
+    WatchLater.objects.all().delete()
+
+
+def is_in_watch_later(*, video_id: str) -> bool:
+    return WatchLater.objects.filter(video_id=video_id).exists()
 
 
 def get_or_create_channel(

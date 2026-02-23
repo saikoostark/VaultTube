@@ -34,6 +34,14 @@
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.37-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
                 </button>
             </div>
+            <button 
+                hx-post="{% url 'videos:watch_later_add' video.id %}"
+                hx-swap="none"
+                data-thumbnail="{% if video.thumbnail %}{{ video.thumbnail.url }}{% endif %}"
+                class="bg-[#272727] px-4 py-2 rounded-full hover:bg-[#3f3f3f] flex items-center gap-2 text-sm font-medium">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Watch Later
+            </button>
             <button class="bg-[#272727] px-4 py-2 rounded-full hover:bg-[#3f3f3f] flex items-center gap-2 text-sm font-medium">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.733 8.267L11.733 0L24 11.467L11.733 22.933L11.733 14.667C3.12 14.667 0 24 0 24C0 12 5.067 8.267 11.733 8.267Z"/></svg>
                 Share

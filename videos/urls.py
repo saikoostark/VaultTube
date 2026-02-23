@@ -49,6 +49,22 @@ urlpatterns = [
         views.DeleteHistoryItemView.as_view(),
         name="history_delete",
     ),
+    path("watch-later/", views.WatchLaterListView.as_view(), name="watch_later"),
+    path(
+        "watch-later/add/<str:video_id>/",
+        views.AddToWatchLaterView.as_view(),
+        name="watch_later_add",
+    ),
+    path(
+        "watch-later/<str:video_id>/",
+        views.RemoveFromWatchLaterView.as_view(),
+        name="watch_later_remove",
+    ),
+    path(
+        "watch-later/clear/",
+        views.ClearWatchLaterView.as_view(),
+        name="watch_later_clear",
+    ),
     path(
         "stream/<str:video_id>/",
         views.VideoFileStreamView.as_view(),

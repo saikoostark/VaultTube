@@ -116,3 +116,17 @@ class WatchHistory(models.Model):
     class Meta:
         verbose_name_plural = "Watch History"
         ordering = ["-watched_at"]
+
+
+class WatchLater(models.Model):
+    video = models.OneToOneField(
+        Video, on_delete=models.CASCADE, related_name="watch_later_entry"
+    )
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name_plural = "Watch Later"
+        ordering = ["-added_at"]
+
+    def __str__(self):
+        return f"Watch Later: {self.video.title}"
