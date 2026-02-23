@@ -15,11 +15,26 @@ _preload_thread = None
 MODEL_NAME = "all-MiniLM-L6-v2"
 MODEL_CACHE_DIR = os.path.join(settings.BASE_DIR, ".model_cache")
 
+
+def _is_model_cached() -> bool:
+    model_path = os.path.join(
+        MODEL_CACHE_DIR,
+        "models--sentence-transformers--" + MODEL_NAME.replace("/", "--"),
+    )
+    if os.path.exists(model_path):
+        snapshots_path = os.path.join(model_path, "snapshots")
+        if os.path.exists(snapshots_path) and os.listdir(snapshots_path):
+            return True
+    alt_path = os.path.join(MODEL_CACHE_DIR, "sentence-transformers", MODEL_NAME)
+    if os.path.exists(alt_path) and os.listdir(alt_path):
+        return True
+    return False
+
+
 os.environ["HF_HOME"] = MODEL_CACHE_DIR
 os.environ["HF_HUB_CACHE"] = MODEL_CACHE_DIR
 os.environ["TRANSFORMERS_CACHE"] = MODEL_CACHE_DIR
 os.environ["SENTENCE_TRANSFORMERS_HOME"] = MODEL_CACHE_DIR
-os.environ["HF_HUB_OFFLINE"] = "1"
 
 
 def get_embedding_model():
@@ -34,7 +49,7 @@ def get_embedding_model():
                 _embedding_model = SentenceTransformer(
                     f"sentence-transformers/{MODEL_NAME}",
                     cache_folder=MODEL_CACHE_DIR,
-                    local_files_only=True,
+                    local_files_only=_is_model_cached(),
                 )
     return _embedding_model
 
