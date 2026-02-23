@@ -26,6 +26,7 @@ from .services import (
     delete_playlist,
     delete_channel,
 )
+from .background_tasks import run_in_background
 from .models import Video, WatchHistory, Channel, Playlist, Note
 from .pagination import (
     get_timeline_cursor,
@@ -402,7 +403,7 @@ class SearchView(View):
 
 class DeleteVideoView(View):
     def delete(self, request, video_id):
-        delete_video(video_id=video_id)
+        run_in_background(delete_video, video_id=video_id)
         response = HttpResponse()
         response["HX-Redirect"] = reverse_lazy("videos:timeline")
         return response
@@ -411,7 +412,12 @@ class DeleteVideoView(View):
 class DeletePlaylistView(View):
     def delete(self, request, playlist_id):
         delete_videos = request.GET.get("delete_videos") == "true"
-        delete_playlist(playlist_id=playlist_id, delete_videos=delete_videos)
+        if delete_videos:
+            run_in_background(
+                delete_playlist, playlist_id=playlist_id, delete_videos=True
+            )
+        else:
+            delete_playlist(playlist_id=playlist_id, delete_videos=False)
         response = HttpResponse()
         response["HX-Redirect"] = reverse_lazy("videos:playlist_list")
         return response
@@ -419,7 +425,7 @@ class DeletePlaylistView(View):
 
 class DeleteChannelView(View):
     def delete(self, request, channel_id):
-        delete_channel(channel_id=channel_id)
+        run_in_background(delete_channel, channel_id=channel_id)
         response = HttpResponse()
         response["HX-Redirect"] = reverse_lazy("videos:channel_list")
         return response
