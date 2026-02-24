@@ -5,8 +5,8 @@
 
 {% block content %}
 <div class="max-w-full mx-auto px-4 py-6 lg:flex gap-8">
-    <div class="lg:w-[350px] mb-8 lg:mb-0">
-        <div class="bg-gradient-to-b from-[#272727] to-[#121212] rounded-3xl p-6 shadow-2xl">
+    <div class="lg:w-[350px] mb-8 lg:mb-0 flex-shrink-0">
+        <div class="bg-gradient-to-b from-[#272727] to-[#121212] rounded-3xl p-6 shadow-2xl sticky top-20 z-10">
             <div class="aspect-video bg-black rounded-xl mb-6 flex items-center justify-center">
                 <svg class="w-16 h-16 text-[#aaaaaa]" fill="currentColor" viewBox="0 0 24 24"><path d="M19 9H2V11H19V9ZM19 5H2V7H19V5ZM2 15H15V13H2V15ZM17 13V19L22 16L17 13Z"/></svg>
             </div>
@@ -42,6 +42,19 @@
                     </div>
                 </div>
             </div>
+
+            <div class="mt-6 pt-6 border-t border-[#303030]">
+                <h2 class="font-bold mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    Notes
+                </h2>
+                
+                {% include "videos/includes/_playlist_note_form.html" with playlist=playlist only %}
+                
+                <div class="mt-4" id="playlist-notes-list">
+                    {% include "videos/includes/_playlist_notes_list.html" with playlist=playlist notes=playlist.notes.all only %}
+                </div>
+            </div>
         </div>
     </div>
 
@@ -67,7 +80,8 @@
                         <a href="{% url 'videos:video_detail' video.id %}?list={{ playlist.id }}">{{ video.title }}</a>
                     </h3>
                     <div class="text-xs text-[#aaaaaa]">
-                        <a href="{% url 'videos:channel_detail' video.channel.id %}">{{ video.channel.title }}</a>
+                        <a href="{% url 'videos:channel_detail' video.channel.id %}" class="hover:text-white transition-colors">{{ video.channel.title }}</a>
+                        <div>{{ video.published_at|timesince }} ago</div>
                     </div>
                 </div>
             </div>

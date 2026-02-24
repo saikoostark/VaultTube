@@ -42,6 +42,26 @@ urlpatterns = [
         views.PlaylistDetailView.as_view(),
         name="playlist_detail",
     ),
+    path(
+        "p/<str:playlist_id>/notes/",
+        views.CreatePlaylistNoteView.as_view(),
+        name="playlist_note_create",
+    ),
+    path(
+        "p/<str:playlist_id>/notes/form/",
+        views.PlaylistNoteFormView.as_view(),
+        name="playlist_note_form",
+    ),
+    path(
+        "playlist-notes/<int:note_id>/update/",
+        views.UpdatePlaylistNoteView.as_view(),
+        name="playlist_note_update",
+    ),
+    path(
+        "playlist-notes/<int:note_id>/delete/",
+        views.DeletePlaylistNoteView.as_view(),
+        name="playlist_note_delete",
+    ),
     path("history/", views.WatchHistoryListView.as_view(), name="history"),
     path("history/clear/", views.ClearHistoryView.as_view(), name="history_clear"),
     path(

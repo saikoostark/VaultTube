@@ -11,6 +11,7 @@ COLLECTION_VIDEOS = "videos"
 COLLECTION_CHANNELS = "channels"
 COLLECTION_PLAYLISTS = "playlists"
 COLLECTION_NOTES = "notes"
+COLLECTION_PLAYLIST_NOTES = "playlist_notes"
 
 SIMILARITY_THRESHOLD = 0.3
 DEFAULT_N_RESULTS = 20
@@ -59,6 +60,7 @@ def init_collections():
         COLLECTION_CHANNELS,
         COLLECTION_PLAYLISTS,
         COLLECTION_NOTES,
+        COLLECTION_PLAYLIST_NOTES,
     ]:
         get_or_create_collection(collection_name)
 
@@ -127,6 +129,22 @@ def add_note_embedding(note_id: str, text: str, metadata: dict = None):
     )
 
 
+def add_playlist_note_embedding(note_id: str, text: str, metadata: dict = None):
+    from .embeddings import get_embedding
+
+    embedding = get_embedding(text)
+    if embedding is None:
+        return
+
+    collection = get_or_create_collection(COLLECTION_PLAYLIST_NOTES)
+    meta = metadata or {}
+    meta["type"] = "playlist_note"
+
+    collection.upsert(
+        ids=[str(note_id)], embeddings=[embedding], metadatas=[meta], documents=[text]
+    )
+
+
 def delete_embedding(collection_name: str, item_id: str):
     collection = get_or_create_collection(collection_name)
     try:
@@ -149,6 +167,7 @@ def search_similar(
             "channels": {"ids": [], "distances": [], "metadatas": [], "count": 0},
             "playlists": {"ids": [], "distances": [], "metadatas": [], "count": 0},
             "notes": {"ids": [], "distances": [], "metadatas": [], "count": 0},
+            "playlist_notes": {"ids": [], "distances": [], "metadatas": [], "count": 0},
         }
 
     results = {
@@ -156,6 +175,7 @@ def search_similar(
         "channels": {"ids": [], "distances": [], "metadatas": [], "count": 0},
         "playlists": {"ids": [], "distances": [], "metadatas": [], "count": 0},
         "notes": {"ids": [], "distances": [], "metadatas": [], "count": 0},
+        "playlist_notes": {"ids": [], "distances": [], "metadatas": [], "count": 0},
     }
 
     collections_to_search = (
@@ -166,6 +186,7 @@ def search_similar(
             COLLECTION_CHANNELS,
             COLLECTION_PLAYLISTS,
             COLLECTION_NOTES,
+            COLLECTION_PLAYLIST_NOTES,
         ]
     )
 

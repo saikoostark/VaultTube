@@ -1,5 +1,5 @@
 from django.db.models import QuerySet, Q, Prefetch, Case, When, Value, IntegerField
-from .models import Video, Channel, Playlist, Note
+from .models import Video, Channel, Playlist, Note, PlaylistNote
 from .vector_store import search_similar
 from .pagination import encode_search_cursor, decode_search_cursor
 
@@ -10,6 +10,7 @@ def unified_search(*, query: str = None, content_type: str = None) -> dict:
         "channels": Channel.objects.none(),
         "playlists": Playlist.objects.none(),
         "notes": Note.objects.none(),
+        "playlist_notes": PlaylistNote.objects.none(),
     }
 
     if not query:
@@ -75,6 +76,28 @@ def unified_search(*, query: str = None, content_type: str = None) -> dict:
             results["notes"] = (
                 Note.objects.select_related("video")
                 .filter(id__in=note_ids)
+                .annotate(order=preserved)
+                .order_by("order")
+            )
+
+    if (
+        content_type == "all"
+        or content_type is None
+        or content_type == "playlist_notes"
+    ):
+        playlist_note_ids = vector_results["playlist_notes"]["ids"]
+        if playlist_note_ids:
+            preserved = Case(
+                *[
+                    When(id=nid, then=Value(idx))
+                    for idx, nid in enumerate(playlist_note_ids)
+                ],
+                default=Value(len(playlist_note_ids)),
+                output_field=IntegerField(),
+            )
+            results["playlist_notes"] = (
+                PlaylistNote.objects.select_related("playlist")
+                .filter(id__in=playlist_note_ids)
                 .annotate(order=preserved)
                 .order_by("order")
             )

@@ -29,9 +29,12 @@ from .services import (
     remove_from_watch_later,
     clear_watch_later,
     is_in_watch_later,
+    create_playlist_note,
+    update_playlist_note,
+    delete_playlist_note,
 )
 from .background_tasks import run_in_background
-from .models import Video, WatchHistory, Channel, Playlist, Note
+from .models import Video, WatchHistory, Channel, Playlist, Note, PlaylistNote
 from .pagination import (
     get_timeline_cursor,
     get_watch_history_cursor,
@@ -478,3 +481,66 @@ class DeleteChannelView(View):
         response = HttpResponse()
         response["HX-Redirect"] = reverse_lazy("videos:channel_list")
         return response
+
+
+class CreatePlaylistNoteView(View):
+    def post(self, request, playlist_id):
+        content = request.POST.get("content", "").strip()
+        if content:
+            create_playlist_note(playlist_id=playlist_id, content=content)
+
+        playlist = get_object_or_404(Playlist, id=playlist_id)
+        response = render(
+            request,
+            "videos/includes/_playlist_notes_list.html",
+            {"playlist": playlist, "notes": playlist.notes.all()},
+        )
+        response["HX-Trigger"] = "playlistNoteCreated"
+        return response
+
+
+class UpdatePlaylistNoteView(View):
+    def post(self, request, note_id):
+        content = request.POST.get("content", "").strip()
+        if content:
+            note = update_playlist_note(note_id=note_id, content=content)
+        else:
+            note = get_object_or_404(PlaylistNote, id=note_id)
+
+        response = render(
+            request,
+            "videos/includes/_playlist_notes_list.html",
+            {"playlist": note.playlist, "notes": note.playlist.notes.all()},
+        )
+        response["HX-Trigger"] = "playlistNoteUpdated"
+        return response
+
+
+class DeletePlaylistNoteView(View):
+    def delete(self, request, note_id):
+        note = get_object_or_404(PlaylistNote, id=note_id)
+        playlist = note.playlist
+        delete_playlist_note(note_id=note_id)
+
+        return render(
+            request,
+            "videos/includes/_playlist_notes_list.html",
+            {"playlist": playlist, "notes": playlist.notes.all()},
+        )
+
+
+class PlaylistNoteFormView(View):
+    def get(self, request, playlist_id):
+        playlist = get_object_or_404(Playlist, id=playlist_id)
+        note_id = request.GET.get("note_id")
+
+        if note_id:
+            note = get_object_or_404(PlaylistNote, id=note_id)
+        else:
+            note = None
+
+        return render(
+            request,
+            "videos/includes/_playlist_note_form.html",
+            {"playlist": playlist, "note": note},
+        )

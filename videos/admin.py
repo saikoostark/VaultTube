@@ -1,5 +1,14 @@
 from django.contrib import admin
-from .models import Channel, Video, Playlist, PlaylistVideo, Chapter, Note, WatchLater
+from .models import (
+    Channel,
+    Video,
+    Playlist,
+    PlaylistVideo,
+    PlaylistNote,
+    Chapter,
+    Note,
+    WatchLater,
+)
 
 
 class ChapterInline(admin.TabularInline):
@@ -9,6 +18,11 @@ class ChapterInline(admin.TabularInline):
 
 class NoteInline(admin.TabularInline):
     model = Note
+    extra = 1
+
+
+class PlaylistNoteInline(admin.TabularInline):
+    model = PlaylistNote
     extra = 1
 
 
@@ -36,7 +50,7 @@ class PlaylistVideoInline(admin.TabularInline):
 class PlaylistAdmin(admin.ModelAdmin):
     list_display = ("id", "title")
     search_fields = ("title", "id")
-    inlines = [PlaylistVideoInline]
+    inlines = [PlaylistVideoInline, PlaylistNoteInline]
 
 
 @admin.register(WatchLater)

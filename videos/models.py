@@ -107,6 +107,21 @@ class PlaylistVideo(models.Model):
         unique_together = ("playlist", "video")
 
 
+class PlaylistNote(models.Model):
+    playlist = models.ForeignKey(
+        Playlist, on_delete=models.CASCADE, related_name="notes"
+    )
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Note for {self.playlist.title}"
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 class WatchHistory(models.Model):
     video = models.ForeignKey(
         Video, on_delete=models.CASCADE, related_name="watch_history"

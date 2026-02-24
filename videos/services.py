@@ -14,15 +14,19 @@ from .models import (
     WatchHistory,
     WatchLater,
     PlaylistVideo,
+    PlaylistNote,
     Chapter,
     Note,
 )
 from .vector_store import (
     delete_embedding,
+    add_playlist_embedding,
+    add_playlist_note_embedding,
     COLLECTION_VIDEOS,
     COLLECTION_CHANNELS,
     COLLECTION_PLAYLISTS,
     COLLECTION_NOTES,
+    COLLECTION_PLAYLIST_NOTES,
 )
 
 
@@ -305,3 +309,53 @@ def delete_channel(*, channel_id: str):
             pass
 
     channel.delete()
+
+
+def create_playlist_note(*, playlist_id: str, content: str) -> PlaylistNote:
+    playlist = VideoPlaylist.objects.get(id=playlist_id)
+    note = PlaylistNote.objects.create(playlist=playlist, content=content)
+
+    add_playlist_note_embedding(
+        str(note.id), content, metadata={"playlist_id": playlist_id}
+    )
+
+    update_playlist_search_embedding(playlist)
+
+    return note
+
+
+def update_playlist_note(*, note_id: int, content: str) -> PlaylistNote:
+    note = PlaylistNote.objects.get(id=note_id)
+    note.content = content
+    note.save()
+
+    add_playlist_note_embedding(
+        str(note.id), content, metadata={"playlist_id": note.playlist.id}
+    )
+
+    update_playlist_search_embedding(note.playlist)
+
+    return note
+
+
+def delete_playlist_note(*, note_id: int):
+    note = PlaylistNote.objects.get(id=note_id)
+    playlist = note.playlist
+    note.delete()
+
+    delete_embedding(COLLECTION_PLAYLIST_NOTES, str(note_id))
+
+    update_playlist_search_embedding(playlist)
+
+
+def update_playlist_search_embedding(playlist):
+    text_parts = [playlist.title]
+
+    for note in playlist.notes.all():
+        text_parts.append(note.content)
+
+    combined_text = " ".join(text_parts)
+
+    add_playlist_embedding(
+        playlist.id, combined_text, metadata={"title": playlist.title}
+    )

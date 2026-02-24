@@ -1,5 +1,6 @@
 from django import template
 from django.utils.safestring import mark_safe
+from django.urls import reverse
 import json
 import re
 
@@ -78,7 +79,7 @@ def parse_description(text):
 
     result = re.sub(url_pattern, replace_url, result)
 
-    hashtag_pattern = r"(?<!\w)(#[\w]+)"
+    hashtag_pattern = r"(?<!\w)(?<!\[)(#[a-zA-Z][\w]*)(?![\]])"
 
     def replace_hashtag(match):
         tag = match.group(1)
@@ -104,3 +105,51 @@ def chapters_to_json(chapters):
             }
         )
     return json.dumps(data)
+
+
+@register.simple_tag
+def parse_playlist_note(text, playlist):
+    if not text or not playlist:
+        return ""
+
+    result = text
+
+    video_ref_pattern = r"@(\d+)"
+
+    def replace_video_ref(match):
+        position = int(match.group(1))
+        if position < 1:
+            return match.group(0)
+
+        videos = list(playlist.videos.all().order_by("playlistvideo__position"))
+        if position > len(videos):
+            return match.group(0)
+
+        video = videos[position - 1]
+        video_url = reverse("videos:video_detail", kwargs={"video_id": video.id})
+        video_url_with_list = f"{video_url}?list={playlist.id}"
+        video_title = video.title.replace('"', "&quot;").replace("'", "&#39;")
+
+        return f'<a href="{video_url_with_list}" class="text-blue-400 hover:text-blue-300 font-medium">{video_title}</a>'
+
+    result = re.sub(video_ref_pattern, replace_video_ref, result)
+
+    url_pattern = r'(?<!["\'])(https?://[^\s<>"\'()]+)'
+
+    def replace_url(match):
+        url = match.group(1)
+        display_url = url if len(url) <= 50 else url[:47] + "..."
+        return f'<a href="{url}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300">{display_url}</a>'
+
+    result = re.sub(url_pattern, replace_url, result)
+
+    hashtag_pattern = r"(?<!\w)(?<!\[)(#[a-zA-Z][\w]*)(?![\]])"
+
+    def replace_hashtag(match):
+        tag = match.group(1)
+        search_url = f"/search/?q={tag[1:]}"
+        return f'<a href="{search_url}" class="text-blue-400 hover:text-blue-300">{tag}</a>'
+
+    result = re.sub(hashtag_pattern, replace_hashtag, result)
+
+    return mark_safe(result)

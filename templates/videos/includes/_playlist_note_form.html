@@ -1,0 +1,56 @@
+{% load time_filters %}
+<div id="playlist-note-form-container" 
+     hx-get="{% url 'videos:playlist_note_form' playlist.id %}"
+     hx-target="#playlist-note-form-container"
+     hx-swap="outerHTML"
+     hx-trigger="playlistNoteUpdated from:body, playlistNoteCreated from:body"
+     x-data="{
+         content: '{{ note.content|default:''|escapejs }}',
+         submitting: false,
+         get canSubmit() { return this.content.trim().length > 0 && !this.submitting; }
+     }">
+     <form 
+        {% if note %}
+            hx-post="{% url 'videos:playlist_note_update' note.id %}"
+        {% else %}
+            hx-post="{% url 'videos:playlist_note_create' playlist.id %}"
+        {% endif %}
+        hx-target="#playlist-notes-list"
+        hx-swap="innerHTML"
+        @htmx:before-request="submitting = true"
+        @htmx:after-request="submitting = false; if(!$event.detail.isError) { content = ''; }"
+        class="flex flex-col gap-3">
+        
+        <textarea 
+            name="content" 
+            rows="3"
+            placeholder="Write a note... Use @1, @2 to reference videos in this playlist"
+            x-model="content"
+            class="w-full bg-[#272727] border border-[#303030] rounded-lg p-3 text-sm resize-none focus:border-blue-500 outline-none">{{ note.content|default:"" }}</textarea>
+        
+        <div class="flex items-center justify-end gap-2">
+            {% if note %}
+            <button 
+                type="button"
+                hx-get="{% url 'videos:playlist_note_form' playlist.id %}"
+                hx-target="#playlist-note-form-container"
+                hx-swap="outerHTML"
+                class="px-3 py-1.5 text-sm text-[#aaaaaa] hover:text-white">
+                Cancel
+            </button>
+            {% endif %}
+            <button 
+                type="submit"
+                :disabled="!canSubmit"
+                :class="canSubmit ? 'bg-blue-600 hover:bg-blue-700' : 'bg-[#3f3f3f] cursor-not-allowed'"
+                class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">
+                <template x-if="submitting">
+                    <span>Saving...</span>
+                </template>
+                <template x-if="!submitting">
+                    <span>{% if note %}Update{% else %}Add Note{% endif %}</span>
+                </template>
+            </button>
+        </div>
+    </form>
+</div>
