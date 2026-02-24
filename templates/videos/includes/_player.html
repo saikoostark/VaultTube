@@ -64,7 +64,7 @@
         </style>
 
         <!-- Video Element -->
-        <video id="main-video" class="w-full h-full object-contain cursor-pointer" @click="togglePlay()" @dblclick="toggleFullscreen()" @play="playing = true" @pause="playing = false" @timeupdate="updateProgress()" @loadedmetadata="initPlayer()" @loadeddata="extractThumbnailColors()" @durationchange="duration = $el.duration" @seeking="isSeeking = true" @seeked="isSeeking = false" @ended="handleEnded()" playsinline {% if video.thumbnail %}poster="{{ video.thumbnail.url }}" {% endif %}>
+        <video id="main-video" class="w-full h-full object-contain cursor-pointer" @click="togglePlay()" @dblclick="toggleFullscreen()" @play="playing = true" @pause="playing = false" @timeupdate="updateProgress()" @loadedmetadata="initPlayer()" @loadeddata="extractThumbnailColors()" @durationchange="duration = $el.duration" @seeking="isSeeking = true" @seeked="isSeeking = false" @ended="handleEnded()" playsinline autoplay muted {% if video.thumbnail %}poster="{{ video.thumbnail.url }}" {% endif %}>
             <source src="{% url 'videos:video_stream' video.id %}" type="video/mp4" />
         </video>
 
@@ -251,7 +251,7 @@
             isDragging: false,
             isSeeking: false,
             volume: localStorage.getItem('playerVolume') || 1,
-            muted: false,
+            muted: true,
             volumeSliderVisible: false,
             volumeLocked: false,
             volumeTimer: null,
@@ -280,6 +280,11 @@
                 this.duration = video.duration || 0;
                 video.volume = this.volume;
                 video.playbackRate = this.playbackRate;
+
+                setTimeout(() => {
+                    video.muted = false;
+                    this.muted = false;
+                }, 100);
 
                 this.initChapterSegments();
                 this.loadProgress();
@@ -409,6 +414,7 @@
                 if (savedTime && parseFloat(savedTime) > 0) {
                     this.resumeTime = parseFloat(savedTime);
                     this.showResumePopup = true;
+
                     setTimeout(() => { this.showResumePopup = false; }, 10000);
                 }
             },
