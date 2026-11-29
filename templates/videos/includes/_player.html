@@ -3,6 +3,7 @@
         videoId: '{{ video.id }}',
         chapters: {{ video.chapters.all|chapters_to_json }},
         nextVideoUrl: '{% if next_video %}{% url 'videos:video_detail' next_video.id %}?list={{ playlist.id }}{% endif %}',
+        prevVideoUrl: '{% if prev_video %}{% url 'videos:video_detail' prev_video.id %}?list={{ playlist.id }}{% endif %}',
         thumbnailUrl: '{% if video.thumbnail %}{{ video.thumbnail.url }}{% endif %}'
      })" @mousemove="showControls()" @mouseleave="hideControls()">
     <div id="vt-player-root" class="relative group w-full bg-black overflow-hidden select-none transition-all duration-300 player-wrapper" 
@@ -132,6 +133,13 @@
             <!-- Buttons Row -->
             <div class="flex items-center justify-between pointer-events-auto">
                 <div class="flex items-center gap-1">
+                    <!-- Previous Playlist Video Button -->
+                    <button @click="playPrevious()" class="yt-btn" :class="!prevVideoUrl ? 'opacity-40' : ''">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M16 18l-8.5-6L16 6v12zM8 6v12H6V6h2z" />
+                        </svg>
+                    </button>
+
                     <!-- Play/Pause -->
                     <button @click="togglePlay()" class="yt-btn">
                         <template x-if="!playing">
@@ -266,6 +274,7 @@
             showOverlayIcon: false,
             speeds: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.5, 4],
             nextVideoUrl: config.nextVideoUrl,
+            prevVideoUrl: config.prevVideoUrl,
             thumbnailUrl: config.thumbnailUrl || '',
             isFullscreen: false,
             glowColorLeft: 'rgba(100,100,100,0.15)',
@@ -612,6 +621,12 @@
                     return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
                 }
                 return `${m}:${s.toString().padStart(2, '0')}`;
+            },
+
+            playPrevious() {
+                if (this.prevVideoUrl) {
+                    window.location.href = this.prevVideoUrl;
+                }
             },
 
             playNext() {
