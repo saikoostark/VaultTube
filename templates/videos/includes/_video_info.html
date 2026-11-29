@@ -98,10 +98,10 @@
             My Notes
         </h2>
         
-        {% include "videos/includes/_note_form.html" with video=video only %}
+        {% include "videos/includes/_note_form.html" with video=video scope=notes_scope only %}
         
-        <div class="mt-4" id="notes-list">
-            {% include "videos/includes/_notes_list.html" with video=video notes=video.notes.all only %}
+        <div class="mt-4" id="notes-list-{{ notes_scope }}">
+            {% include "videos/includes/_notes_list.html" with video=video notes=video.notes.all scope=notes_scope only %}
         </div>
     </div>
 </div>

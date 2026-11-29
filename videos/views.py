@@ -356,6 +356,12 @@ class VideoFileStreamView(View):
         return response
 
 
+def _notes_scope(request):
+    """Which copy of the notes UI (normal / cinema layout) made the request."""
+    scope = request.POST.get("scope") or request.GET.get("scope") or ""
+    return scope if scope in {"normal", "cinema"} else ""
+
+
 class CreateNoteView(View):
     def post(self, request, video_id):
         video = get_object_or_404(Video, id=video_id)
@@ -372,7 +378,11 @@ class CreateNoteView(View):
         response = render(
             request,
             "videos/includes/_notes_list.html",
-            {"video": video, "notes": video.notes.all()},
+            {
+                "video": video,
+                "notes": video.notes.all(),
+                "scope": _notes_scope(request),
+            },
         )
         response["HX-Trigger"] = "noteCreated"
         return response
@@ -392,7 +402,11 @@ class UpdateNoteView(View):
         response = render(
             request,
             "videos/includes/_notes_list.html",
-            {"video": note.video, "notes": note.video.notes.all()},
+            {
+                "video": note.video,
+                "notes": note.video.notes.all(),
+                "scope": _notes_scope(request),
+            },
         )
         response["HX-Trigger"] = "noteUpdated"
         return response
@@ -407,7 +421,11 @@ class DeleteNoteView(View):
         return render(
             request,
             "videos/includes/_notes_list.html",
-            {"video": video, "notes": video.notes.all()},
+            {
+                "video": video,
+                "notes": video.notes.all(),
+                "scope": _notes_scope(request),
+            },
         )
 
 
@@ -422,7 +440,9 @@ class NoteFormView(View):
             note = None
 
         return render(
-            request, "videos/includes/_note_form.html", {"video": video, "note": note}
+            request,
+            "videos/includes/_note_form.html",
+            {"video": video, "note": note, "scope": _notes_scope(request)},
         )
 
 

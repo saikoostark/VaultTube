@@ -63,7 +63,7 @@ x-cloak>
                     
                     <!-- Info Section (Visible here only in NORMAL mode) -->
                     <div x-show="!cinemaMode" class="mt-4">
-                        {% include 'videos/includes/_video_info.html' %}
+                        {% include 'videos/includes/_video_info.html' with notes_scope='normal' %}
                     </div>
                 </div>
 
@@ -78,7 +78,7 @@ x-cloak>
         <div x-show="cinemaMode" class="video-content-wrapper pb-20 mt-4">
             <div class="flex flex-col lg:flex-row gap-6">
                 <div class="flex-1 min-w-0">
-                    {% include 'videos/includes/_video_info.html' %}
+                    {% include 'videos/includes/_video_info.html' with notes_scope='cinema' %}
                 </div>
                 <div class="lg:w-[400px] flex-shrink-0">
                     {% include 'videos/includes/_video_sidebar.html' %}
@@ -103,7 +103,7 @@ x-cloak>
         }
     }
 
-    window.captureTimestamp = function() {
+    window.captureTimestamp = function(scope) {
         const video = document.getElementById('main-video');
         if (video) {
             const time = Math.floor(video.currentTime);
@@ -116,8 +116,9 @@ x-cloak>
             } else {
                 display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
             }
-            const displayEl = document.getElementById('timestamp-display');
-            const inputEl = document.getElementById('timestamp-input');
+            const suffix = scope ? '-' + scope : '';
+            const displayEl = document.getElementById('timestamp-display' + suffix);
+            const inputEl = document.getElementById('timestamp-input' + suffix);
             if (displayEl) displayEl.textContent = display;
             if (inputEl) inputEl.value = time;
         }
