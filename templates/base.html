@@ -57,6 +57,23 @@
 
     {% block extra_scripts %}{% endblock %}
     <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const playlistId = params.get('list');
+            const videoId = params.get('v') || params.get('video_id') || (window.location.pathname.match(/^\/v\/([^/]+)\//) || [])[1];
+
+            if (playlistId && videoId) {
+                
+                const playlistVideos = document.getElementById('playlist-content');
+                if (playlistVideos) {
+                    const targetCard = [...document.querySelectorAll('#current-playlist-item')].filter(el => el.getClientRects().length > 0)[0];
+                    if (targetCard) {
+                        targetCard.scrollIntoView({ behavior: 'instant', block: 'center', container: 'nearest' });
+                    }
+                }
+            }
+        });
+
         document.body.addEventListener('htmx:configRequest', (event) => {
             event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
         });

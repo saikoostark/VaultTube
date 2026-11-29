@@ -19,7 +19,7 @@
         </div>
         <svg class="w-5 h-5 transition-transform" :class="playlistMinimized ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
     </div>
-    <div class="playlist-content overflow-y-auto">
+    <div class="playlist-content overflow-y-auto" id="playlist-content">
         {% for p_video in playlist_videos %}
         <a href="{% url 'videos:video_detail' p_video.id %}?list={{ playlist.id }}" 
            id="{% if p_video.id == video.id %}current-playlist-item{% endif %}"

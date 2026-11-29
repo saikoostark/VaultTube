@@ -1,5 +1,13 @@
 # VaultTube
 
+## Run
+
+```bash
+uv sync
+uv run python manage.py migrate
+uv run python manage.py runserver 127.0.0.1:3030
+```
+
 A richer offline YouTube experience that goes beyond basic script-based downloads. Instead of ending up with a folder of raw files with no context, VaultTube gives you a web app that feels closer to the real platform — playlists, watch later, channel pages, video chapters, notes, descriptions, and semantic (vector) search, all tied together with a Django frontend and a CLI downloader that grabs videos at up to the highest resolution the source supports.
 
 ## What problem does this solve?
