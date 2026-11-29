@@ -11,10 +11,9 @@ wheels/
 saikoo.txt
 db.sqlite3
 media/*
-**/migrations/*
-chroma_db/
-chroma_db/*
+chroma_db
 
 # Model cache
 .model_cache/
 VaultTubeRunner.bat
+.vscode
