@@ -263,7 +263,10 @@
             volumeSliderVisible: false,
             volumeLocked: false,
             volumeTimer: null,
-            playbackRate: 1,
+            playbackRate: (() => {
+                const saved = parseFloat(sessionStorage.getItem('playerPlaybackRate'));
+                return isNaN(saved) ? 1 : Math.max(0.25, Math.min(16, saved));
+            })(),
             controlsVisible: true,
             controlsTimeout: null,
             chapters: config.chapters || [],
@@ -367,6 +370,7 @@
 
                 this.$watch('playbackRate', value => {
                     document.getElementById('main-video').playbackRate = value;
+                    sessionStorage.setItem('playerPlaybackRate', value);
                 });
 
                 this.$watch('duration', () => {
